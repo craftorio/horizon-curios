@@ -45,12 +45,12 @@ fn validators_take(host: &dyn Host, context: &SlotContext, stack: &ItemStack) ->
     let Some(slot) = data::slot_type(&context.slot) else {
         return false;
     };
-    slot.validators.iter().any(|v| match v.as_str() {
-        "curios:all" => true,
-        "curios:none" => false,
-        "curios:tag" => in_tag(host, stack, &format!("curios:{}", context.slot)) || in_tag(host, stack, "curios:curio"),
-        other => api::validator(other).is_some_and(|f| f(host, context, stack)),
-    })
+    crate::valid::takes(
+        slot.validators.iter().map(String::as_str),
+        &context.slot,
+        &|tag| in_tag(host, stack, tag),
+        &|id| api::validator(id).map(|f| f(host, context, stack)),
+    )
 }
 
 /// Whether the stack may go into the slot of `context`, in `inventory` (the player's): a validator takes it (for

@@ -14,6 +14,7 @@ pub mod preset;
 pub mod slot;
 #[cfg(test)]
 mod tests;
+pub mod valid;
 
 use game::{clicks, client, data, death, events, menu, screen, tooltip};
 use mod_api::{
