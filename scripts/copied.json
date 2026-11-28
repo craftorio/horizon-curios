@@ -65,9 +65,19 @@
   "none"
  ],
  [
+  "src/main/resources/assets/curios/textures/slot/empty_back_slot.png",
+  "assets/curios/textures/gui/slot/empty_back_slot.png",
+  "a second copy under gui/"
+ ],
+ [
   "src/main/resources/assets/curios/textures/slot/empty_belt_slot.png",
   "assets/curios/textures/slot/empty_belt_slot.png",
   "none"
+ ],
+ [
+  "src/main/resources/assets/curios/textures/slot/empty_belt_slot.png",
+  "assets/curios/textures/gui/slot/empty_belt_slot.png",
+  "a second copy under gui/"
  ],
  [
   "src/main/resources/assets/curios/textures/slot/empty_body_slot.png",
@@ -75,9 +85,19 @@
   "none"
  ],
  [
+  "src/main/resources/assets/curios/textures/slot/empty_body_slot.png",
+  "assets/curios/textures/gui/slot/empty_body_slot.png",
+  "a second copy under gui/"
+ ],
+ [
   "src/main/resources/assets/curios/textures/slot/empty_bracelet_slot.png",
   "assets/curios/textures/slot/empty_bracelet_slot.png",
   "none"
+ ],
+ [
+  "src/main/resources/assets/curios/textures/slot/empty_bracelet_slot.png",
+  "assets/curios/textures/gui/slot/empty_bracelet_slot.png",
+  "a second copy under gui/"
  ],
  [
   "src/main/resources/assets/curios/textures/slot/empty_charm_slot.png",
@@ -85,9 +105,19 @@
   "none"
  ],
  [
+  "src/main/resources/assets/curios/textures/slot/empty_charm_slot.png",
+  "assets/curios/textures/gui/slot/empty_charm_slot.png",
+  "a second copy under gui/"
+ ],
+ [
   "src/main/resources/assets/curios/textures/slot/empty_curio_slot.png",
   "assets/curios/textures/slot/empty_curio_slot.png",
   "none"
+ ],
+ [
+  "src/main/resources/assets/curios/textures/slot/empty_curio_slot.png",
+  "assets/curios/textures/gui/slot/empty_curio_slot.png",
+  "a second copy under gui/"
  ],
  [
   "src/main/resources/assets/curios/textures/slot/empty_feet_slot.png",
@@ -95,9 +125,19 @@
   "none"
  ],
  [
+  "src/main/resources/assets/curios/textures/slot/empty_feet_slot.png",
+  "assets/curios/textures/gui/slot/empty_feet_slot.png",
+  "a second copy under gui/"
+ ],
+ [
   "src/main/resources/assets/curios/textures/slot/empty_hands_slot.png",
   "assets/curios/textures/slot/empty_hands_slot.png",
   "none"
+ ],
+ [
+  "src/main/resources/assets/curios/textures/slot/empty_hands_slot.png",
+  "assets/curios/textures/gui/slot/empty_hands_slot.png",
+  "a second copy under gui/"
  ],
  [
   "src/main/resources/assets/curios/textures/slot/empty_head_slot.png",
@@ -105,9 +145,19 @@
   "none"
  ],
  [
+  "src/main/resources/assets/curios/textures/slot/empty_head_slot.png",
+  "assets/curios/textures/gui/slot/empty_head_slot.png",
+  "a second copy under gui/"
+ ],
+ [
   "src/main/resources/assets/curios/textures/slot/empty_necklace_slot.png",
   "assets/curios/textures/slot/empty_necklace_slot.png",
   "none"
+ ],
+ [
+  "src/main/resources/assets/curios/textures/slot/empty_necklace_slot.png",
+  "assets/curios/textures/gui/slot/empty_necklace_slot.png",
+  "a second copy under gui/"
  ],
  [
   "src/main/resources/assets/curios/textures/slot/empty_ring_slot.png",
@@ -115,9 +165,19 @@
   "none"
  ],
  [
+  "src/main/resources/assets/curios/textures/slot/empty_ring_slot.png",
+  "assets/curios/textures/gui/slot/empty_ring_slot.png",
+  "a second copy under gui/"
+ ],
+ [
   "src/main/resources/assets/curios/textures/slot/empty_cosmetic_slot.png",
   "assets/curios/textures/slot/empty_cosmetic_slot.png",
   "none"
+ ],
+ [
+  "src/main/resources/assets/curios/textures/slot/empty_cosmetic_slot.png",
+  "assets/curios/textures/gui/slot/empty_cosmetic_slot.png",
+  "a second copy under gui/"
  ],
  [
   "src/main/resources/assets/curios/textures/gui/curios/button.png",

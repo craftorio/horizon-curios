@@ -41,6 +41,8 @@ copy("data/curios/tags/entity_type/player_like.json", "data/curios/tags/entity_t
 for slot in SLOTS + ["cosmetic"]:
     name = f"textures/slot/empty_{slot}_slot.png"
     copy(f"assets/curios/{name}", f"assets/curios/{name}")
+    # Horizon's GUI drawing reads only textures/gui/, so the icon is there too
+    copy(f"assets/curios/{name}", f"assets/curios/textures/gui/slot/empty_{slot}_slot.png", "a second copy under gui/")
 for name in GUI:
     copy(f"assets/curios/textures/gui/curios/{name}.png", f"assets/curios/textures/gui/curios/{name}.png")
 copy("assets/minecraft/atlases/gui.json", "assets/minecraft/atlases/gui.json")

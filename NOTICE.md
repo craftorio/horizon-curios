@@ -44,17 +44,29 @@ writes `scripts/copied.json`, the same list; `scripts/notice_table.py` prints th
 | `src/main/resources/data/curios/curios/slots/ring.json` | `data/curios/curios/slots/ring.json` | none |
 | `src/main/resources/data/curios/tags/entity_type/player_like.json` | `data/curios/tags/entity_type/player_like.json` | none |
 | `src/main/resources/assets/curios/textures/slot/empty_back_slot.png` | `assets/curios/textures/slot/empty_back_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_back_slot.png` | `assets/curios/textures/gui/slot/empty_back_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_belt_slot.png` | `assets/curios/textures/slot/empty_belt_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_belt_slot.png` | `assets/curios/textures/gui/slot/empty_belt_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_body_slot.png` | `assets/curios/textures/slot/empty_body_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_body_slot.png` | `assets/curios/textures/gui/slot/empty_body_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_bracelet_slot.png` | `assets/curios/textures/slot/empty_bracelet_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_bracelet_slot.png` | `assets/curios/textures/gui/slot/empty_bracelet_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_charm_slot.png` | `assets/curios/textures/slot/empty_charm_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_charm_slot.png` | `assets/curios/textures/gui/slot/empty_charm_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_curio_slot.png` | `assets/curios/textures/slot/empty_curio_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_curio_slot.png` | `assets/curios/textures/gui/slot/empty_curio_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_feet_slot.png` | `assets/curios/textures/slot/empty_feet_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_feet_slot.png` | `assets/curios/textures/gui/slot/empty_feet_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_hands_slot.png` | `assets/curios/textures/slot/empty_hands_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_hands_slot.png` | `assets/curios/textures/gui/slot/empty_hands_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_head_slot.png` | `assets/curios/textures/slot/empty_head_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_head_slot.png` | `assets/curios/textures/gui/slot/empty_head_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_necklace_slot.png` | `assets/curios/textures/slot/empty_necklace_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_necklace_slot.png` | `assets/curios/textures/gui/slot/empty_necklace_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_ring_slot.png` | `assets/curios/textures/slot/empty_ring_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_ring_slot.png` | `assets/curios/textures/gui/slot/empty_ring_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/slot/empty_cosmetic_slot.png` | `assets/curios/textures/slot/empty_cosmetic_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_cosmetic_slot.png` | `assets/curios/textures/gui/slot/empty_cosmetic_slot.png` | a second copy under gui/ |
 | `src/main/resources/assets/curios/textures/gui/curios/button.png` | `assets/curios/textures/gui/curios/button.png` | none |
 | `src/main/resources/assets/curios/textures/gui/curios/button_highlighted.png` | `assets/curios/textures/gui/curios/button_highlighted.png` | none |
 | `src/main/resources/assets/curios/textures/gui/curios/button_small.png` | `assets/curios/textures/gui/curios/button_small.png` | none |
@@ -72,7 +84,7 @@ writes `scripts/copied.json`, the same list; `scripts/notice_table.py` prints th
 
 ## Files of this mod that follow Curios API
 
-- `data/curios/curios/entities/players.json` and `data/craftorio/curios/slots/ring.json`: our own data (the
+- `data/curios/curios/entities/players.json` and `data/curios_defaults/curios/slots/ring.json`: our own data (the
   original ships no entities file). They give players the default slots (the owner's decision, 2026-11-29).
 - `data/curios/tags/item/curio.json`, `generic_exclusions.json`: empty tags with the ids that the original reads.
 - The Rust code ports the logic of Curios API: `src/slot/` (`SlotType`, `CuriosSlotResources`), `src/inventory/`
