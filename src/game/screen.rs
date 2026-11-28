@@ -194,8 +194,10 @@ pub fn foreground(host: &dyn ClientHost, draw: &mut dyn DrawContext, screen: &Sc
         }
     }
     if let Some(player) = host.local_player() {
+        // the box's corners (x0, y0, x1, y1), as vanilla's `renderEntityInInventoryFollowsMouse`
+        let (x0, y0) = (x + l.left() + 26.0, y + 8.0);
         let view = GuiEntityView::new(
-            [x + l.left() + 26.0, y + 8.0, 49.0, 70.0],
+            [x0, y0, x0 + 49.0, y0 + 70.0],
             30.0,
             0.0625,
             GuiEntityLook::At(screen.mouse),
