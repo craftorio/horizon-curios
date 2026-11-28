@@ -1,0 +1,152 @@
+//! The client: the key "Open/Close Curios Inventory" (default G), the Curios button on the survival inventory
+//! screen (`CuriosScreenEvents`), and a cache of the synced inventories of the players this client draws (a render
+//! layer and the screen hooks have no `&mut` host to read attachments).
+
+use super::net::{self, ToServer};
+use super::screen;
+use super::store::INVENTORY;
+use crate::inventory::Inventory;
+use crate::layout::{INVENTORY_BUTTON, inside};
+use mod_api::{
+    AttachmentQueries, ClientHost, DrawContext, Holder, KeyConflictContext, KeyRegistration, Registrar, ScreenView,
+};
+use std::collections::{HashMap, HashSet};
+use std::sync::Mutex;
+
+pub const KEY: &str = "open";
+
+#[derive(Default)]
+struct Cache {
+    /// The local player's inventory.
+    own: Inventory,
+    /// Entity id → the inventory of that player, for the render layer.
+    players: HashMap<u32, Inventory>,
+    /// Entity ids of players drawn since the last client tick.
+    seen: HashSet<u32>,
+    /// The Curios screen asked to go back to the inventory screen.
+    want_inventory: bool,
+}
+
+static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
+
+fn with<R>(f: impl FnOnce(&mut Cache) -> R) -> R {
+    f(CACHE
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get_or_insert_with(Cache::default))
+}
+
+pub fn register(r: &mut dyn Registrar) {
+    r.register_key_mapping(
+        KeyRegistration::new(KEY, "key.keyboard.g")
+            .label("key.curios.open.desc")
+            .category("key.category.curios.general")
+            .context(KeyConflictContext::InGame),
+    );
+}
+
+/// The local player's inventory, as the server synced it.
+pub fn own() -> Inventory {
+    with(|c| c.own.clone())
+}
+
+/// The inventory of the player with entity id `entity`, as the server synced it.
+pub fn of_entity(entity: u32) -> Option<Inventory> {
+    with(|c| {
+        c.seen.insert(entity);
+        c.players.get(&entity).cloned()
+    })
+}
+
+/// The Curios screen asks for the inventory screen (its back button).
+pub fn want_inventory() {
+    with(|c| c.want_inventory = true);
+}
+
+/// Each client tick: the key, the inventory screen that the back button asked for, and the cache.
+pub fn tick(host: &mut dyn ClientHost) {
+    while host.consume_click("curios", KEY) {
+        net::send(&*host, &ToServer::Open);
+    }
+    if with(|c| std::mem::take(&mut c.want_inventory)) {
+        host.open_inventory();
+    }
+    let Some(local) = host.local_player() else {
+        with(|c| *c = Cache::default());
+        return;
+    };
+    let own = INVENTORY
+        .get_existing(host.attachments(), Holder::Player(local.uuid()))
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    // Each synced inventory carries its player's entity id (the server writes it): the render layer has only that.
+    let seen: HashSet<u32> = with(|c| std::mem::take(&mut c.seen));
+    let mut players = HashMap::new();
+    let view: &dyn mod_api::Host = &*host;
+    if let Ok(rows) = view.query(&INVENTORY) {
+        for row in rows.iter().flatten() {
+            if let Ok(id) = u32::try_from(row.value.entity)
+                && seen.contains(&id)
+            {
+                players.insert(id, row.value.clone());
+            }
+        }
+    }
+    with(|c| {
+        c.own = own;
+        c.players = players;
+    });
+}
+
+/// The survival inventory screen (not a mod's menu, not the creative screen).
+fn survival_inventory(screen: &ScreenView<'_>) -> bool {
+    screen.id == "inventory" && screen.slots == 46 && screen.menu.is_none_or(|m| m == "minecraft:inventory")
+}
+
+fn has_visible_slot(inventory: &Inventory) -> bool {
+    inventory.handlers.iter().any(|h| h.visible && h.size() > 0)
+}
+
+/// `screen_render_post` on the survival inventory: the Curios button, while the player has a visible slot.
+pub fn draw_button(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) {
+    if !survival_inventory(screen) || !with(|c| has_visible_slot(&c.own)) {
+        return;
+    }
+    let [x, y] = [screen.rect[0], screen.rect[1]];
+    let r = INVENTORY_BUTTON;
+    let mouse = [screen.mouse[0] - x, screen.mouse[1] - y];
+    let sprite = if inside(r, mouse) {
+        "button_highlighted"
+    } else {
+        "button"
+    };
+    let at = [x + r[0], y + r[1]];
+    screen::blit(draw, &format!("curios:gui/curios/{sprite}"), [0.0, 0.0, 10.0, 10.0], at);
+}
+
+/// `screen_mouse_button_pressed_pre` on the survival inventory: the Curios button. True when the click was ours.
+pub fn click_button(host: &dyn ClientHost, screen: &ScreenView<'_>, button: i32) -> bool {
+    if button != 0 || !survival_inventory(screen) || !with(|c| has_visible_slot(&c.own)) {
+        return false;
+    }
+    let mouse = [screen.mouse[0] - screen.rect[0], screen.mouse[1] - screen.rect[1]];
+    if !inside(INVENTORY_BUTTON, mouse) {
+        return false;
+    }
+    net::send(host, &ToServer::Open);
+    true
+}
+
+/// `screen_key_pressed_pre`: the key of Curios closes the Curios screen (the screen drops the key's clicks).
+pub fn key_in_screen(host: &dyn ClientHost, screen: &ScreenView<'_>, key: &str) -> bool {
+    if !screen::is_open(screen) {
+        return false;
+    }
+    let bound = host.mod_key("curios", KEY).map(|(k, _)| k);
+    if bound.as_deref() != Some(key) {
+        return false;
+    }
+    net::send(host, &ToServer::Back);
+    true
+}
