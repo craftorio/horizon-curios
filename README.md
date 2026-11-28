@@ -4,8 +4,8 @@ Curios (mod id `curios`) is a mod for [Horizon](https://playhorizon.dev) (Minecr
 fork `craftorio/horizon`). It is a port of the Java mod [Curios API](https://github.com/TheIllusiveC4/Curios) by
 TheIllusiveC4, for Craftorio's Horizon server.
 
-**Status: a skeleton.** The plan is the OpenSpec change `openspec/changes/curios-core/`. It waits for the owner's
-approval. The next change, `openspec/changes/curios-more/`, adds the rest of the original.
+**Status: in work.** The plan is the OpenSpec change `openspec/changes/curios-core/` (approved by the owner,
+2026-11-29). The next change, `openspec/changes/curios-more/`, adds the rest of the original.
 
 ## What it will give
 

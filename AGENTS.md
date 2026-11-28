@@ -4,7 +4,7 @@ Curios (mod id `curios`): a port of the Java mod Curios API (TheIllusiveC4/Curio
 Rust, our fork `craftorio/horizon`). Accessory slots for players (a ring, a necklace, a belt, a charm and more), a
 screen for them, and an API that other mods build on (a later Artifacts port first).
 
-**Status: a skeleton.** Read `openspec/changes/curios-core/` first. It waits for the owner's approval. `curios-more`
+**Status: in work.** Read `openspec/changes/curios-core/` first (approved, 2026-11-29). `curios-more`
 comes after it. Together they cover all of Curios API.
 
 ## The plan in short

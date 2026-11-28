@@ -56,6 +56,9 @@ checks this with a test mod; if each mod gets its own copy, the registries go in
 - We fix two crashes of the original and keep the rest: an entities file with `replace: true` for an entity with no
   slots works; an unknown icon uses `curios:slot/empty_curio_slot`.
 - The result is a table of slot types and, for each entity type, its slot types. v1 uses only `minecraft:player`.
+- Our own entities file `data/curios/curios/entities/players.json` gives players `head`, `necklace`, `back`,
+  `belt`, `bracelet`, `charm`, and `ring` with a size of 2 (the owner's decision, 2026-11-29). The original ships no
+  such file. A data pack can change it or replace it (`replace: true`).
 - The client gets the slot types it needs inside the synced inventory of each player (D3): id, order, size, icon,
   `use_native_gui`, `render_toggle`, `add_cosmetic`. There is no separate packet.
 

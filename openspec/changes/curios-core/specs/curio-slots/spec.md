@@ -33,13 +33,23 @@ A slot file SHALL have the fields of Curios API: `replace`, `order` (default 100
 The mod SHALL ship the eleven slot types of Curios API with their orders and icons: `curio` (20), `head` (40),
 `necklace` (60), `back` (80), `body` (100), `bracelet` (120), `hands` (140), `ring` (160), `belt` (180), `feet` (190)
 and `charm` (200), each with the icon `curios:slot/empty_<id>_slot`. It SHALL ship the entity tag
-`curios:player_like` with `minecraft:player` and `minecraft:armor_stand`. The mod itself SHALL give no entity a slot,
-as the original.
+`curios:player_like` with `minecraft:player` and `minecraft:armor_stand`.
 
-#### Scenario: No slots without a mod that adds them
+#### Scenario: The presets load
+
+- **WHEN** the server loads the data of Curios
+- **THEN** it has the eleven slot types with their orders and icons
+
+### Requirement: Default slots for players
+
+The mod SHALL give players, through its data file `data/curios/curios/entities/players.json`, the slots `head`,
+`necklace`, `back`, `belt`, `bracelet`, `charm` and two `ring` slots. A data pack SHALL be able to change this.
+
+#### Scenario: A new player has the default slots
 
 - **WHEN** a player joins a world with only Curios
-- **THEN** the player has no curio slots, and the inventory screen shows no Curios button
+- **THEN** the player has 8 curio slots: head, necklace, back, bracelet, two rings, belt and charm, in this order,
+  and the inventory screen shows the Curios button
 
 ### Requirement: Entity slots from entities files
 

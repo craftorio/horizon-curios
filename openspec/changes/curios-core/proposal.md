@@ -18,6 +18,8 @@ Curios API. Together they cover all of it.
 
 - **The mod.** A native mod `curios` (the id of the original), `side = "both"`, pinned to the Horizon commit of our
   other mods (`ecf595de…`). It uses CUI for the screen (the owner's decision, 2026-11-29).
+- **Default slots for players** (the owner's decision, 2026-11-29): `head`, `necklace`, `back`, `belt`, two `ring`,
+  `bracelet` and `charm`, from the data file `data/curios/curios/entities/players.json`.
 - **Slot data, in the format of Curios API.** Slot types from `data/<ns>/curios/slots/*.json` and the entity slots
   from `data/<ns>/curios/entities/*.json`, with all their fields and the merge rules of the original. The eleven
   slot types of the original (`curio`, `head`, `necklace`, `back`, `body`, `bracelet`, `hands`, `ring`, `belt`,
@@ -63,13 +65,13 @@ Curios API. Together they cover all of it.
 
 ## Open questions for the owner
 
-Each question has the answer that we recommend. The design uses the recommended answers.
+The owner approved this change and answered each question on 2026-11-29: the recommended answers, and for
+question 1 the answer written there. The design uses these answers.
 
 1. **Which slots does a player get by default?** The original gives no entity a slot: the mods that add items add
-   the slots (Artifacts adds its own). Without such a mod the screen is empty. *Recommended:* do as the original,
-   no slots from Curios itself; no button and no key action while a player has no slots. For tests, a test data
-   pack in `tests/` gives a player all eleven slots. If you want slots before Artifacts, we add an entities file
-   for players with `head`, `necklace`, `back`, `belt`, `ring` (2), `bracelet` and `charm`.
+   the slots. *The owner's decision, 2026-11-29:* players get slots now, so that the mod can be checked in game
+   before Artifacts: `head`, `necklace`, `back`, `belt`, `ring` (2), `bracelet` and `charm`. They come from our own
+   data file `data/curios/curios/entities/players.json` (data, not code), so they are easy to change.
 2. **The key.** *Recommended:* G, as the original ("Open/Close Curios Inventory", category "Curios"). A player can
    change it in the controls.
 3. **The button position.** *Recommended:* the original's default corner, top left of the player model
