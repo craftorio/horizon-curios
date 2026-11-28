@@ -13,6 +13,9 @@ license_url = "https://www.gnu.org/licenses/gpl-3.0.html"
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
+# Our default slots for players: the second ring slot is a slot file in its own namespace (a slot file in the
+# namespace curios would change the preset of the original).
+namespaces = ["curios_defaults"]
 
 [native]
 game = "26.3"

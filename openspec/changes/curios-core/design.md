@@ -59,7 +59,7 @@ checks this with a test mod; if each mod gets its own copy, the registries go in
 - Our own entities file `data/curios/curios/entities/players.json` gives players `head`, `necklace`, `back`,
   `belt`, `bracelet`, `charm` and `ring` (the owner's decision, 2026-11-29). The original ships no such file. An
   entities file does not change a slot type that a slot file made, so the second ring slot comes from a slot file
-  `data/craftorio/curios/slots/ring.json` with `"size": 2` (the largest size wins). A data pack can change both.
+  `data/curios_defaults/curios/slots/ring.json` with `"size": 2` (the largest size wins). A data pack can change both.
 - The client gets the slot types it needs inside the synced inventory of each player (D3): id, order, size, icon,
   `use_native_gui`, `render_toggle`, `add_cosmetic`. There is no separate packet.
 
