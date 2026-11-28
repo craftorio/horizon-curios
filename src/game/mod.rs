@@ -2,12 +2,16 @@
 
 pub mod clicks;
 pub mod client;
+pub mod commands;
 pub mod data;
+pub mod death;
+pub mod equip;
 pub mod events;
 pub mod menu;
 pub mod modifiers;
 pub mod net;
 pub mod places;
+pub mod render;
 pub mod rules;
 pub mod screen;
 pub mod store;

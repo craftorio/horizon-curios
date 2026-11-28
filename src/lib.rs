@@ -15,11 +15,13 @@ pub mod slot;
 #[cfg(test)]
 mod tests;
 
-use game::{clicks, client, data, events, menu, screen, tooltip};
+use game::{clicks, client, data, death, events, menu, screen, tooltip};
 use mod_api::{
-    AddServerReloadListenersEvent, ClientHost, ComponentTypesEvent, Flow, Hooks, Host, HostSide, ItemTooltipEvent,
-    MenuClickedEvent, MenuClosedEvent, PlayerLoggedOutEvent, PlayerRespawnedEvent, PlayerTickPostEvent, Registrar,
-    RegistrationContext, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderBackgroundEvent,
+    AddServerReloadListenersEvent, ClientHost, ComponentTypesEvent, Config, ConfigKind, ConfigLoadingEvent,
+    ConfigReloadingEvent, Flow, Hooks, Host, HostSide, ItemTooltipEvent, LivingDropsEvent, MenuClickedEvent,
+    MenuClosedEvent, PlayerLoggedOutEvent, PlayerRespawnedEvent, PlayerTickPostEvent, RegisterCommandsEvent,
+    RegisterConfigsEvent, RegisterEntityLayersEvent, Registrar, RegistrationContext, RightClickItemEvent,
+    RunModCommandEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderBackgroundEvent,
     ScreenRenderPostEvent, ServerHost, ServerTickEvent,
 };
 
@@ -34,6 +36,43 @@ impl Hooks for Mod {
 
     fn component_types(&self, _context: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
         event.types.push(game::modifiers::COMPONENT.to_owned());
+    }
+
+    fn register_configs(&self, _host: HostSide, event: &mut RegisterConfigsEvent<'_>) {
+        event
+            .configs
+            .push(Config::new("curios", ConfigKind::Server, drops::DEFAULT_CONFIG).file(death::CONFIG_FILE));
+    }
+
+    fn config_loading(&self, _host: HostSide, event: &mut ConfigLoadingEvent<'_>) {
+        death::take_config(event.config);
+    }
+
+    fn config_reloading(&self, _host: HostSide, event: &mut ConfigReloadingEvent<'_>) {
+        death::take_config(event.config);
+    }
+
+    fn register_entity_layers(&self, context: &RegistrationContext, event: &mut RegisterEntityLayersEvent<'_>) {
+        game::render::register_layers(context, event);
+    }
+
+    fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        game::equip::right_click(host, event)
+    }
+
+    fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event.commands.extend(game::commands::usages());
+    }
+
+    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+        game::commands::run(host, event)
+    }
+
+    /// Before Knockout's listener (priority 0), so that the dropped curios go into the body.
+    #[listener(priority = 100)]
+    fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
+        death::drops(host, event);
+        Flow::Continue
     }
 
     fn add_server_reload_listeners(&self, _host: &dyn Host, event: &mut AddServerReloadListenersEvent<'_>) {

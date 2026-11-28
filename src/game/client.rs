@@ -3,12 +3,14 @@
 //! layer and the screen hooks have no `&mut` host to read attachments).
 
 use super::net::{self, ToServer};
-use super::screen;
-use super::store::INVENTORY;
+use super::store::{self, INVENTORY};
+use super::{rules, screen};
+use crate::api::SlotContext;
 use crate::inventory::Inventory;
 use crate::layout::{INVENTORY_BUTTON, inside};
 use mod_api::{
-    AttachmentQueries, ClientHost, DrawContext, Holder, KeyConflictContext, KeyRegistration, Registrar, ScreenView,
+    AttachmentHolder, AttachmentQueries, ClientHost, DrawContext, Holder, Host, ItemStack, KeyConflictContext,
+    KeyRegistration, Registrar, ScreenView,
 };
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
@@ -19,12 +21,48 @@ pub const KEY: &str = "open";
 struct Cache {
     /// The local player's inventory.
     own: Inventory,
-    /// Entity id → the inventory of that player, for the render layer.
-    players: HashMap<u32, Inventory>,
+    /// Entity id → what that player wears and shows, for the render layer.
+    players: HashMap<u32, Vec<Worn>>,
     /// Entity ids of players drawn since the last client tick.
     seen: HashSet<u32>,
     /// The Curios screen asked to go back to the inventory screen.
     want_inventory: bool,
+}
+
+/// A stack that a player wears in a slot with its render switch on: the render layer draws it with the renderer of
+/// its item. The cosmetic stack of a slot is shown in place of the normal one, as in the original.
+#[derive(Clone)]
+pub struct Worn {
+    pub context: SlotContext,
+    pub item: String,
+    pub stack: ItemStack,
+}
+
+/// What `inventory` shows.
+fn worn(host: &dyn Host, player: u128, inventory: &Inventory) -> Vec<Worn> {
+    let mut out = Vec::new();
+    for h in &inventory.handlers {
+        for index in 0..h.size() {
+            if !h.renders.get(index).copied().unwrap_or(true) {
+                continue;
+            }
+            let cosmetic = h.stack(index, true).is_some();
+            let Some(stack) = h.stack(index, cosmetic).and_then(|c| store::stack_of(host, c)) else {
+                continue;
+            };
+            let Some(item) = rules::item_id(host, &stack) else {
+                continue;
+            };
+            let context = SlotContext {
+                player,
+                slot: h.id.clone(),
+                index,
+                cosmetic,
+            };
+            out.push(Worn { context, item, stack });
+        }
+    }
+    out
 }
 
 static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
@@ -50,11 +88,11 @@ pub fn own() -> Inventory {
     with(|c| c.own.clone())
 }
 
-/// The inventory of the player with entity id `entity`, as the server synced it.
-pub fn of_entity(entity: u32) -> Option<Inventory> {
+/// What the player with entity id `entity` wears and shows, as the server synced it last tick.
+pub fn worn_by(entity: u32) -> Vec<Worn> {
     with(|c| {
         c.seen.insert(entity);
-        c.players.get(&entity).cloned()
+        c.players.get(&entity).cloned().unwrap_or_default()
     })
 }
 
@@ -80,16 +118,17 @@ pub fn tick(host: &mut dyn ClientHost) {
         .ok()
         .flatten()
         .unwrap_or_default();
-    // Each synced inventory carries its player's entity id (the server writes it): the render layer has only that.
+    // The render layer knows a player by the entity id only.
     let seen: HashSet<u32> = with(|c| std::mem::take(&mut c.seen));
     let mut players = HashMap::new();
     let view: &dyn mod_api::Host = &*host;
     if let Ok(rows) = view.query(&INVENTORY) {
         for row in rows.iter().flatten() {
-            if let Ok(id) = u32::try_from(row.value.entity)
-                && seen.contains(&id)
-            {
-                players.insert(id, row.value.clone());
+            if let AttachmentHolder::Player(player) = row.holder {
+                let id = player.entity().id();
+                if seen.contains(&id) {
+                    players.insert(id, worn(view, player.uuid(), row.value));
+                }
             }
         }
     }

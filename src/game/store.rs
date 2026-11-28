@@ -3,7 +3,7 @@
 
 use crate::inventory::nbt::{decode, encode};
 use crate::inventory::{Handler, Inventory};
-use mod_api::{AttachmentCodec, AttachmentType, Compound, Holder, ItemStack, ServerHost};
+use mod_api::{AttachmentCodec, AttachmentType, Compound, Holder, Host, ItemStack, ServerHost};
 use std::sync::Mutex;
 
 /// The inventory of a player.
@@ -38,7 +38,7 @@ pub fn change<R>(host: &mut dyn ServerHost, player: u128, f: impl FnOnce(&mut In
 }
 
 /// The stack of a saved compound.
-pub fn stack_of(host: &dyn ServerHost, nbt: &Compound) -> Option<ItemStack> {
+pub fn stack_of(host: &dyn Host, nbt: &Compound) -> Option<ItemStack> {
     ItemStack::from_nbt(host, nbt).filter(|s| s.count() > 0)
 }
 
