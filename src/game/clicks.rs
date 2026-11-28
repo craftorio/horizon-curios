@@ -44,7 +44,11 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent) {
                 throw(host, menu, event.uuid, slot, event.button == 1);
             }
         }
-        _ => {}
+        _ => return,
+    }
+    // the end of a drag, or a click that is done now: the client sees the result
+    if event.mode != 5 || event.button % 4 == 2 {
+        menu::resend(host, event.uuid);
     }
 }
 

@@ -108,24 +108,46 @@ pub fn tick(host: &mut dyn ServerHost) {
         if opened(player) != Some((window, page)) {
             continue;
         }
-        let key = places::panel_key(store::number(player), page);
-        let entity = handle.entity();
-        // the whole page (its handler has a slot for each, unused ones take nothing), then the armour (36 to 39,
-        // feet to head) and the off hand (40)
-        let mut list: Vec<MenuSlotPlace> = (0..layout::PAGE_SLOTS)
-            .map(|slot| MenuSlotPlace::ModItem {
-                provider: places::PANEL,
-                key,
-                slot,
-            })
-            .collect();
-        list.extend((36..=40).map(|slot| MenuSlotPlace::EntityItems { entity, slot }));
+        let list = backing(host, player, page);
         if handle.back_mod_menu_slots(host, window, list).is_err() && tries < 5 {
             PENDING
                 .lock()
                 .unwrap_or_else(|p| p.into_inner())
                 .push((player, window, page, tries + 1));
         }
+    }
+}
+
+/// The places of the menu's slots: the whole page (its handler has a slot for each, unused ones take nothing),
+/// then the armour (36 to 39, feet to head) and the off hand (40). The unused slot `layout::PAD` stays unbacked.
+fn backing(host: &dyn ServerHost, player: u128, page: usize) -> Vec<MenuSlotPlace> {
+    let key = places::panel_key(store::number(player), page);
+    let Some(handle) = host.player(player) else {
+        return Vec::new();
+    };
+    let entity = handle.entity();
+    let mut list: Vec<MenuSlotPlace> = (0..layout::PAGE_SLOTS)
+        .map(|slot| MenuSlotPlace::ModItem {
+            provider: places::PANEL,
+            key,
+            slot,
+        })
+        .collect();
+    list.extend((36..=40).map(|slot| MenuSlotPlace::EntityItems { entity, slot }));
+    list
+}
+
+/// Sends the whole menu and the cursor to the client again, after a click that the mod did itself (a drag, a
+/// double click, a throw, a number key). The engine resends a menu only after its own clicks, or when a backing
+/// gets shorter, so the menu is backed once with the unused slot `layout::PAD` too and then without it.
+pub fn resend(host: &mut dyn ServerHost, player: u128) {
+    let Some((window, page)) = opened(player) else { return };
+    let Some(handle) = host.player(player) else { return };
+    let list = backing(&*host, player, page);
+    let mut longer = list.clone();
+    longer.extend(list.first().copied());
+    if handle.back_mod_menu_slots(host, window, longer).is_ok() {
+        let _ = handle.back_mod_menu_slots(host, window, list);
     }
 }
 
