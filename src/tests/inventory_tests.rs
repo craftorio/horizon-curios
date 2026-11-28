@@ -110,6 +110,7 @@ fn the_nbt_form_goes_there_and_back() {
     h.stacks[2] = Some(item("a:ring"));
     h.renders[0] = false;
     h.drop_rule = DropRule::AlwaysKeep;
+    inv.entity = 42;
     let back = decode(&encode(&inv));
     let mut expected = inv.clone();
     expected.get_mut("ring").unwrap().transient.clear();

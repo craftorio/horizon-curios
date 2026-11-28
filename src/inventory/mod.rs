@@ -166,9 +166,21 @@ impl Handler {
 }
 
 /// All the slot types of one entity, sorted by order and then by id.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Inventory {
     pub handlers: Vec<Handler>,
+    /// The entity id of the player (the server writes it, so that a client can find a player's inventory from the
+    /// entity it draws); -1 when not known.
+    pub entity: i32,
+}
+
+impl Default for Inventory {
+    fn default() -> Self {
+        Inventory {
+            handlers: Vec::new(),
+            entity: -1,
+        }
+    }
 }
 
 impl Inventory {

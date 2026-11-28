@@ -150,10 +150,13 @@ fn read_handler(t: &Tag) -> Option<Handler> {
 
 /// The compound of an inventory.
 pub fn encode(inventory: &Inventory) -> Compound {
-    [(
-        "Curios".into(),
-        Tag::List(inventory.handlers.iter().map(handler).collect()),
-    )]
+    [
+        (
+            "Curios".into(),
+            Tag::List(inventory.handlers.iter().map(handler).collect()),
+        ),
+        ("EntityId".into(), Tag::Int(inventory.entity)),
+    ]
     .into()
 }
 
@@ -161,5 +164,6 @@ pub fn encode(inventory: &Inventory) -> Compound {
 pub fn decode(c: &Compound) -> Inventory {
     Inventory {
         handlers: list(c, "Curios").iter().filter_map(read_handler).collect(),
+        entity: int(c, "EntityId").unwrap_or(-1),
     }
 }
