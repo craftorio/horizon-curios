@@ -78,9 +78,9 @@ writes `scripts/copied.json`, the same list; `scripts/notice_table.py` prints th
 | `src/main/resources/assets/curios/textures/gui/curios/inventory.png` | `assets/curios/textures/gui/curios/inventory.png` | none |
 | `src/main/resources/assets/minecraft/atlases/gui.json` | `assets/minecraft/atlases/gui.json` | none |
 | `src/main/resources/curios_icon.png` | `assets/curios/icon.png` | moved |
-| `src/main/resources/assets/curios/lang/en_us.json` | `assets/curios/lang/en_us.json` | added 4 keys (scripts/lang-extra.json) |
-| `src/main/resources/assets/curios/lang/ru_ru.json` | `assets/curios/lang/ru_ru.json` | added 8 keys (scripts/lang-extra.json) |
-| `src/main/resources/assets/curios/lang/uk_ua.json` | `assets/curios/lang/uk_ua.json` | added 4 keys (scripts/lang-extra.json); removed the NeoForge mod list text |
+| `src/main/resources/assets/curios/lang/en_us.json` | `assets/curios/lang/en_us.json` | added 4 keys (scripts/lang-extra.json); %d is %s in the command texts |
+| `src/main/resources/assets/curios/lang/ru_ru.json` | `assets/curios/lang/ru_ru.json` | added 8 keys (scripts/lang-extra.json); %d is %s in the command texts |
+| `src/main/resources/assets/curios/lang/uk_ua.json` | `assets/curios/lang/uk_ua.json` | added 4 keys (scripts/lang-extra.json); removed the NeoForge mod list text; %d is %s in the command texts |
 
 ## Files of this mod that follow Curios API
 

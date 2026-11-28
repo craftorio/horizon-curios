@@ -118,7 +118,7 @@ pub fn load(files: &[DataFile], entities: &dyn Fn(&str) -> Vec<String>) -> (Slot
         }
         table
             .mods
-            .entry(file.path.clone())
+            .entry(file.path.trim_start_matches("entities/").to_owned())
             .or_default()
             .insert(file.namespace.clone());
     }

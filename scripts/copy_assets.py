@@ -55,9 +55,14 @@ for lang in LANGS:
     value.pop("neoforge.screen.mods.info.description.curios", None)
     added = extra.get(lang, {})
     value.update(added)
+    # Horizon's translation takes %s and %1$s, not Java's %d: the command texts get %s.
+    for key in value:
+        if key.startswith("commands."):
+            value[key] = value[key].replace("%d", "%s")
     data = (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
     write(src, data)
     change = f"added {len(added)} keys (scripts/lang-extra.json)" if added else "none"
+    change += "; %d is %s in the command texts"
     if lang == "uk_ua":
         change += "; removed the NeoForge mod list text"
     copied.append((MAIN + src, src, change))

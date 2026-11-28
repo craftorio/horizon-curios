@@ -237,16 +237,16 @@
  [
   "src/main/resources/assets/curios/lang/en_us.json",
   "assets/curios/lang/en_us.json",
-  "added 4 keys (scripts/lang-extra.json)"
+  "added 4 keys (scripts/lang-extra.json); %d is %s in the command texts"
  ],
  [
   "src/main/resources/assets/curios/lang/ru_ru.json",
   "assets/curios/lang/ru_ru.json",
-  "added 8 keys (scripts/lang-extra.json)"
+  "added 8 keys (scripts/lang-extra.json); %d is %s in the command texts"
  ],
  [
   "src/main/resources/assets/curios/lang/uk_ua.json",
   "assets/curios/lang/uk_ua.json",
-  "added 4 keys (scripts/lang-extra.json); removed the NeoForge mod list text"
+  "added 4 keys (scripts/lang-extra.json); removed the NeoForge mod list text; %d is %s in the command texts"
  ]
 ]
