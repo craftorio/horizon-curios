@@ -7,29 +7,29 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 
 ## 1. Spikes (they decide the design)
 
-- [ ] 1.1 Slot backing prototype (design D5 A). A test menu type with 4 slots, a place provider `curios:panel` with a
+- [x] 1.1 Slot backing prototype (design D5 A). A test menu type with 4 slots, a place provider `curios:panel` with a
       carrier item `curios:panel`, an `ITEM_ITEMS` provider over a small `Mutex<Vec<…>>` store, and
       `player_back_mod_menu_slots` with `MenuSlotPlace::ModItem`. Also find how a place provider knows the player of
       a key (design D4). Check in game: a click puts an item in and takes it out; a shift-click moves it to the
       inventory and back; a wrong item (a rule refuses it) stays on the cursor; a drag and a number key do what
       `menu_clicked` says; closing with an item on the cursor puts it into the inventory; a second player sees no
       change in their own slots. Write the result into `design.md` (D5): A or B. Throw the prototype away.
-- [ ] 1.2 Mod menu with the player's armour, off hand and 2 × 2 crafting slots (open question 4). Check in game:
+- [x] 1.2 Mod menu with the player's armour, off hand and 2 × 2 crafting slots (open question 4). Check in game:
       armour goes on in the menu; the crafting result works and the grid items go back to the inventory on close
       (the bug that Curios 17.0.2 fixed). Write the result into `design.md`.
-- [ ] 1.3 Shared statics across mods (design D1). A test mod that declares `curios = "^0.1"` registers a validator;
+- [x] 1.3 Shared statics across mods (design D1). A test mod that declares `curios = "^0.1"` registers a validator;
       Curios uses it. Check in game (or in the launcher's build with a log line) that one copy of the registry exists.
       Write the result into `design.md`.
 
 ## 2. Slot data (no game)
 
-- [ ] 2.1 `src/slot/`: parse a slot file with all fields and defaults. Tests: each field, the defaults, a bad file is
+- [x] 2.1 `src/slot/`: parse a slot file with all fields and defaults. Tests: each field, the defaults, a bad file is
       refused with its path and logged.
-- [ ] 2.2 Merge slot files with the rules of `SlotType.Builder.apply` (order, size and operation, replace, the and/or
+- [x] 2.2 Merge slot files with the rules of `SlotType.Builder.apply` (order, size and operation, replace, the and/or
       flags, last-wins fields, validators, entities). Tests from cases of the original, with the namespace order.
-- [ ] 2.3 Parse and apply entities files (string entries, `{create, slot}`, `replace`, tags). Tests, including
+- [x] 2.3 Parse and apply entities files (string entries, `{create, slot}`, `replace`, tags). Tests, including
       `replace` for an entity with no slots (no crash).
-- [ ] 2.4 Copy the eleven slot files and the tag `player_like` of the original to `data/curios/`. Add the tags
+- [x] 2.4 Copy the eleven slot files and the tag `player_like` of the original to `data/curios/`. Add the tags
       `curios:curio` and `curios:generic_exclusions` (empty) where the original reads them. Test: the presets load
       to the table in `src/preset.rs`. Rows in `NOTICE.md`.
 - [ ] 2.5 The server reload listener: read `curios/slots/` and `curios/entities/` of all namespaces. Check in game
@@ -37,9 +37,9 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 
 ## 3. The inventory (no game, then the attachment)
 
-- [ ] 3.1 `src/inventory/`: handlers, stacks as NBT, sizes, the slot count from modifiers (the formula of D3).
+- [x] 3.1 `src/inventory/`: handlers, stacks as NBT, sizes, the slot count from modifiers (the formula of D3).
       Tests: each operation, a size that goes down gives back its items, cosmetic items are not lost.
-- [ ] 3.2 The codec of the attachment with the keys of the original. Tests: a value goes to a `Compound` and back.
+- [x] 3.2 The codec of the attachment with the keys of the original. Tests: a value goes to a `Compound` and back.
 - [ ] 3.3 The attachment `curios:inventory` (sync, copy on death), filled from the slot table at login and after a
       reload. Check in game: a player with the test data pack has the slots after a relog and a server restart.
 - [ ] 3.4 The place provider `curios:slot` (D4) with the rules of D6. Tests over a fake store; check in game with a

@@ -57,8 +57,9 @@ checks this with a test mod; if each mod gets its own copy, the registries go in
   slots works; an unknown icon uses `curios:slot/empty_curio_slot`.
 - The result is a table of slot types and, for each entity type, its slot types. v1 uses only `minecraft:player`.
 - Our own entities file `data/curios/curios/entities/players.json` gives players `head`, `necklace`, `back`,
-  `belt`, `bracelet`, `charm`, and `ring` with a size of 2 (the owner's decision, 2026-11-29). The original ships no
-  such file. A data pack can change it or replace it (`replace: true`).
+  `belt`, `bracelet`, `charm` and `ring` (the owner's decision, 2026-11-29). The original ships no such file. An
+  entities file does not change a slot type that a slot file made, so the second ring slot comes from a slot file
+  `data/craftorio/curios/slots/ring.json` with `"size": 2` (the largest size wins). A data pack can change both.
 - The client gets the slot types it needs inside the synced inventory of each player (D3): id, order, size, icon,
   `use_native_gui`, `render_toggle`, `add_cosmetic`. There is no separate packet.
 
@@ -116,12 +117,25 @@ original does.
     cursor (`MenuRef::cursor`), in one transaction, and shows the stacks through CUI.
   - A needs less code and gives the vanilla feel. B needs no trick. The spike tests A: a click, a shift-click, a
     drag, a full slot, a wrong item, a close while the cursor holds an item, a page change, and two players.
+- **The spikes' results (2026-11-29, in game, Horizon `ecf595de`).**
+  - 1.1: way A works. `player_back_mod_menu_slots` with `ModItem` over the carrier stack backs the slots, and a
+    click, a shift-click in and out, a refused item (it stays on the cursor) and a close with an item on the cursor
+    (it goes back into the inventory) work through our handler. The backing must wait one server tick after
+    `open_mod_menu`: at once it gives `NoPlayerOrWindow`. A drag (mode 5) and a number-key swap (mode 2) come to
+    `menu_clicked`, for every slot of the menu (also the player's inventory): the mod does them with `ItemPlace`
+    writes. The `log` crate of a mod does not reach the server log; `host.messages().broadcast` does, but not from a
+    player's hook (a command).
+  - 1.2: the armour and the off hand work in a mod menu with `MenuSlotPlace::EntityItems { entity: player, slot:
+    36..=40 }` (feet to head, then the off hand); the game's own rules apply (a helmet does not go on the feet). No
+    backing shows the 2 × 2 crafting grid in a mod menu. So the screen is the original's inventory copy without
+    the crafting grid: the curio panel, the armour, the off hand, the player model, the inventory and the hotbar.
+  - 1.3: statics are shared. A test mod that declares `curios = "^0.1"` and calls our function changes the same
+    static that Curios reads (the count was 2 with both mods). The registries stay Rust statics (D1).
 - **Slot rules.** `menu_slot_rules` allows a stack only where the slot's validators allow it. A slot holds a full stack of
   its item, as the original's slots do (they set no lower limit). The server checks again in the place provider (D6).
 - **Pages.** A page change backs the slots again with the next page's slots. Shift-click into a full page goes to a
   page with room, as the original's `quick_move`.
-- **The inventory part.** Open question 4: with the armour, off hand and 2 × 2 crafting slots (`MenuSlotBacking::
-  Player(36..41)`, `CraftGrid`), if a mod menu can have them; else the inventory and hotbar only.
+- **The inventory part.** The armour and the off hand (spike 1.2), no crafting grid.
 - **Opening.** A CUI button on the survival inventory screen (`Target::screen("inventory")` with the inventory menu,
   as CUI's docs say) and a key mapping `curios:open` (G). The client sends a CUI event; the server opens the menu.
   The key in the Curios screen closes it. The button shows only when the player has a visible slot. The button in the

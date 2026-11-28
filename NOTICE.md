@@ -25,8 +25,55 @@ Copyright (c) 2026 Craftorio (the Horizon port).
 
 ## Files copied or changed from Curios API
 
-The paths in Curios API are those of the branch `26.x`, commit `1039823`. Add a row for each file that this mod takes.
+The paths in Curios API are those of the branch `26.x`, commit `1039823`. `scripts/copy_assets.py` copies them and
+writes `scripts/copied.json`, the same list; `scripts/notice_table.py` prints these rows.
 
 | Curios API | Here | Changes |
 |---|---|---|
 | `COPYING` | `LICENSE`, `assets/curios/license.txt` | the same GPL-3.0 text; our copy is the file of our other mods |
+| `src/main/resources/data/curios/curios/slots/back.json` | `data/curios/curios/slots/back.json` | none |
+| `src/main/resources/data/curios/curios/slots/belt.json` | `data/curios/curios/slots/belt.json` | none |
+| `src/main/resources/data/curios/curios/slots/body.json` | `data/curios/curios/slots/body.json` | none |
+| `src/main/resources/data/curios/curios/slots/bracelet.json` | `data/curios/curios/slots/bracelet.json` | none |
+| `src/main/resources/data/curios/curios/slots/charm.json` | `data/curios/curios/slots/charm.json` | none |
+| `src/main/resources/data/curios/curios/slots/curio.json` | `data/curios/curios/slots/curio.json` | none |
+| `src/main/resources/data/curios/curios/slots/feet.json` | `data/curios/curios/slots/feet.json` | none |
+| `src/main/resources/data/curios/curios/slots/hands.json` | `data/curios/curios/slots/hands.json` | none |
+| `src/main/resources/data/curios/curios/slots/head.json` | `data/curios/curios/slots/head.json` | none |
+| `src/main/resources/data/curios/curios/slots/necklace.json` | `data/curios/curios/slots/necklace.json` | none |
+| `src/main/resources/data/curios/curios/slots/ring.json` | `data/curios/curios/slots/ring.json` | none |
+| `src/main/resources/data/curios/tags/entity_type/player_like.json` | `data/curios/tags/entity_type/player_like.json` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_back_slot.png` | `assets/curios/textures/slot/empty_back_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_belt_slot.png` | `assets/curios/textures/slot/empty_belt_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_body_slot.png` | `assets/curios/textures/slot/empty_body_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_bracelet_slot.png` | `assets/curios/textures/slot/empty_bracelet_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_charm_slot.png` | `assets/curios/textures/slot/empty_charm_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_curio_slot.png` | `assets/curios/textures/slot/empty_curio_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_feet_slot.png` | `assets/curios/textures/slot/empty_feet_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_hands_slot.png` | `assets/curios/textures/slot/empty_hands_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_head_slot.png` | `assets/curios/textures/slot/empty_head_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_necklace_slot.png` | `assets/curios/textures/slot/empty_necklace_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_ring_slot.png` | `assets/curios/textures/slot/empty_ring_slot.png` | none |
+| `src/main/resources/assets/curios/textures/slot/empty_cosmetic_slot.png` | `assets/curios/textures/slot/empty_cosmetic_slot.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/button.png` | `assets/curios/textures/gui/curios/button.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/button_highlighted.png` | `assets/curios/textures/gui/curios/button_highlighted.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/button_small.png` | `assets/curios/textures/gui/curios/button_small.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/button_small_highlighted.png` | `assets/curios/textures/gui/curios/button_small_highlighted.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/cosmetic_off.png` | `assets/curios/textures/gui/curios/cosmetic_off.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/cosmetic_off_highlighted.png` | `assets/curios/textures/gui/curios/cosmetic_off_highlighted.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/cosmetic_on.png` | `assets/curios/textures/gui/curios/cosmetic_on.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/cosmetic_on_highlighted.png` | `assets/curios/textures/gui/curios/cosmetic_on_highlighted.png` | none |
+| `src/main/resources/assets/curios/textures/gui/curios/inventory.png` | `assets/curios/textures/gui/curios/inventory.png` | none |
+| `src/main/resources/assets/minecraft/atlases/gui.json` | `assets/minecraft/atlases/gui.json` | none |
+| `src/main/resources/curios_icon.png` | `assets/curios/icon.png` | moved |
+| `src/main/resources/assets/curios/lang/en_us.json` | `assets/curios/lang/en_us.json` | added 4 keys (scripts/lang-extra.json) |
+| `src/main/resources/assets/curios/lang/ru_ru.json` | `assets/curios/lang/ru_ru.json` | added 8 keys (scripts/lang-extra.json) |
+| `src/main/resources/assets/curios/lang/uk_ua.json` | `assets/curios/lang/uk_ua.json` | added 4 keys (scripts/lang-extra.json); removed the NeoForge mod list text |
+
+## Files of this mod that follow Curios API
+
+- `data/curios/curios/entities/players.json` and `data/craftorio/curios/slots/ring.json`: our own data (the
+  original ships no entities file). They give players the default slots (the owner's decision, 2026-11-29).
+- `data/curios/tags/item/curio.json`, `generic_exclusions.json`: empty tags with the ids that the original reads.
+- The Rust code ports the logic of Curios API: `src/slot/` (`SlotType`, `CuriosSlotResources`), `src/inventory/`
+  (`CurioStacksHandler`, `CurioInventory`) and the modules that later tasks add.

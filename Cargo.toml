@@ -6,6 +6,10 @@ edition = "2024"
 publish = false
 
 [dependencies]
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+# the mod's own serde_json, of the same serde as its derives (the SDK's serde_json is another crate's copy)
+serde_json = "1"
 # The mod API of the craftorio/horizon checkout beside this one, the one the shipped game is built from.
 horizon-mod-api = { path = "../horizon/crates/horizon-mod-api" }
 

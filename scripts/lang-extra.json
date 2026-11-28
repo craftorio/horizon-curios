@@ -1,0 +1,24 @@
+{
+  "en_us": {
+    "curios.identifier.feet": "Feet",
+    "curios.modifiers.feet": "When on feet:",
+    "curios.open.button": "Curios",
+    "curios.back.button": "Inventory"
+  },
+  "ru_ru": {
+    "gui.curios.toggle.cosmetics": "Переключить косметику",
+    "gui.curios.page": "Страница %d / %d",
+    "curios.networking.failed": "Ошибка сети Curios",
+    "curios.tooltip.inactive": "Неактивно",
+    "curios.identifier.feet": "Ступни",
+    "curios.modifiers.feet": "Когда на ногах:",
+    "curios.open.button": "Curios",
+    "curios.back.button": "Инвентарь"
+  },
+  "uk_ua": {
+    "curios.identifier.feet": "Ступні",
+    "curios.modifiers.feet": "Коли на ногах:",
+    "curios.open.button": "Curios",
+    "curios.back.button": "Інвентар"
+  }
+}
