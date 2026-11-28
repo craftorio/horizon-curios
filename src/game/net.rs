@@ -24,6 +24,8 @@ pub enum ToServer {
     Open,
     /// Go back to the inventory screen (`CPacketOpenVanilla`).
     Back,
+    /// Close the Curios screen (its key).
+    Close,
     /// The next page or the one before (`CPacketPage`).
     Page { next: bool },
     /// Flip the render switch of curio slot `slot` of the page (`CPacketToggleRender`).

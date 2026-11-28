@@ -7,7 +7,8 @@
 //! - Drawing: [`register_renderer`] with a [`CurioRenderer`] (the original's `ICurioRenderer`).
 //! - Reading and writing slots: [`equipped`], [`find`], [`set_stack`], [`slot_modifier`] in `query`.
 //! - Events: listen to the engine hooks `mod_slot_will_change` (cancel a change) and `mod_slot_changed`; Curios
-//!   sends them with `source` `curios:menu`, `curios:use`, `curios:command`, `curios:api` or `curios:death`.
+//!   asks `mod_slot_will_change` with `source` `curios:menu`, `curios:command` or `curios:api` (the death drops do
+//!   not ask), and sends `mod_slot_changed` on the next tick with `curios:tick`.
 
 mod query;
 mod registry;

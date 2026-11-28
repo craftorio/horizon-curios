@@ -32,7 +32,7 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 - [x] 2.4 Copy the eleven slot files and the tag `player_like` of the original to `data/curios/`. Add the tags
       `curios:curio` and `curios:generic_exclusions` (empty) where the original reads them. Test: the presets load
       to the table in `src/preset.rs`. Rows in `NOTICE.md`.
-- [ ] 2.5 The server reload listener: read `curios/slots/` and `curios/entities/` of all namespaces. Check in game
+- [x] 2.5 The server reload listener: read `curios/slots/` and `curios/entities/` of all namespaces. Check in game
       with a test data pack: `/reload` changes a slot's size.
 
 ## 3. The inventory (no game, then the attachment)
@@ -40,24 +40,26 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 - [x] 3.1 `src/inventory/`: handlers, stacks as NBT, sizes, the slot count from modifiers (the formula of D3).
       Tests: each operation, a size that goes down gives back its items, cosmetic items are not lost.
 - [x] 3.2 The codec of the attachment with the keys of the original. Tests: a value goes to a `Compound` and back.
-- [ ] 3.3 The attachment `curios:inventory` (sync, copy on death), filled from the slot table at login and after a
+- [x] 3.3 The attachment `curios:inventory` (sync, copy on death), filled from the slot table at login and after a
       reload. Check in game: a player with the test data pack has the slots after a relog and a server restart.
-- [ ] 3.4 The place provider `curios:slot` (D4) with the rules of D6. Tests over a fake store; check in game with a
+- [x] 3.4 The place provider `curios:slot` (D4) with the rules of D6. Tests over a fake store; check in game with a
       command that puts an item into a slot through `ItemPlace::Mod`.
 
 ## 4. The screen
 
-- [ ] 4.1 Copy the screen textures and sprites, the atlas file and the slot icons (`scripts/copy_assets.py`, rows in
+- [x] 4.1 Copy the screen textures and sprites, the atlas file and the slot icons (`scripts/copy_assets.py`, rows in
       `NOTICE.md`). Copy the lang files en, ru, uk and add the missing keys.
-- [ ] 4.2 The menu type `curios:curios` and its layout (`MenuLayout`, the panel formula of D5). Tests of the layout
+- [x] 4.2 The menu type `curios:curios` and its layout (`MenuLayout`, the panel formula of D5). Tests of the layout
       for 1, 8, 9, 48 and 49 slots.
-- [ ] 4.3 Open the menu from the server; back its slots with the way that task 1.1 chose; slot rules. Check in game:
+- [x] 4.3 Open the menu from the server; back its slots with the way that task 1.1 chose; slot rules. Check in game:
       a ring goes into the ring slot and not into the necklace slot.
 - [ ] 4.4 Pages and the page buttons; shift-click into a full page goes to a page with room. Check in game with 60
-      slots.
-- [ ] 4.5 The render switch buttons, the empty slot icons and the tooltips "Slot" and "Inactive". Check with a
-      screenshot next to a screenshot of the original's screen.
-- [ ] 4.6 The button on the survival inventory screen and the button back. Check in game: both buttons work; the item on
+      slots. Done in game: two pages and the page buttons (63 slots). Open: the engine's shift-click goes only into
+      the slots of the open page (design.md, spike results).
+- [x] 4.5 The render switch buttons, the empty slot icons and the tooltips "Slot" and "Inactive". Check with a
+      screenshot next to a screenshot of the original's screen. (No screenshot of the original was at hand: the
+      screen draws the original's texture parts at the original's places; screenshots 08–19 of 21-curios.)
+- [x] 4.6 The button on the survival inventory screen and the button back. Check in game: both buttons work; the item on
       the cursor stays on the cursor (the original's `grabbed_item`); no button for a player with no slots.
 - [ ] 4.7 The key mapping `curios:open` (G): open, and close in the screen. Check in game, and in the controls screen
       under "Curios".
@@ -67,35 +69,36 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 - [ ] 5.1 Validators `curios:tag`, `curios:all`, `curios:none`, the `curio` slot rule and the registry of mod
       validators. Tests.
 - [ ] 5.2 Curse of Binding and "can unequip"; creative mode. Tests and a check in game.
-- [ ] 5.3 The `CurioItem` trait and its registry; `tick`, `on_equip`, `on_unequip` from the player tick; the engine
+- [x] 5.3 The `CurioItem` trait and its registry; `tick`, `on_equip`, `on_unequip` from the player tick; the engine
       events `mod_slot_will_change` and `mod_slot_changed`. Check with a test item in the test data pack.
-- [ ] 5.4 Equip from use (right-click) with the sound. Check in game.
+- [x] 5.4 Equip from use (right-click) with the sound. Check in game.
 
 ## 6. Attribute modifiers
 
-- [ ] 6.1 The component type `curios:attribute_modifiers` and the slot type predicate. Tests of the JSON from the
+- [x] 6.1 The component type `curios:attribute_modifiers` and the slot type predicate. Tests of the JSON from the
       original's docs.
-- [ ] 6.2 Apply and remove transient modifiers with the ids `<id>/<slot>/<index>`; apply again after login and
+- [x] 6.2 Apply and remove transient modifiers with the ids `<id>/<slot>/<index>`; apply again after login and
       respawn. Check in game: a test ring with +4 max health gives two more hearts and loses them when taken off.
 - [ ] 6.3 Slot count modifiers `curios:<slot>` from curio items and from vanilla armour. Check in game: a test helmet
-      gives one more ring slot.
-- [ ] 6.4 Tooltips "Slot: …" and "When worn as …". Check with a screenshot in en, ru and uk.
+      gives one more ring slot. Done for curio items (in game: one more ring slot while worn). Open: vanilla armour
+      needs an attribute `curios:<slot>` in the registry, and a mod cannot add an attribute (design.md).
+- [x] 6.4 Tooltips "Slot: …" and "When worn as …". Check with a screenshot in en, ru and uk.
 
 ## 7. Death
 
-- [ ] 7.1 `src/drops.rs`: the rule order, `keepCurios`, `keepInventory`, Curse of Vanishing, `destroy`. Tests for each
+- [x] 7.1 `src/drops.rs`: the rule order, `keepCurios`, `keepInventory`, Curse of Vanishing, `destroy`. Tests for each
       case.
-- [ ] 7.2 The `living_drops` listener (priority 100) and the server setting `keepCurios`. Check in game: with
+- [x] 7.2 The `living_drops` listener (priority 100) and the server setting `keepCurios`. Check in game: with
       Knockout, a dead player's ring is in the body; with `keepInventory`, the ring stays in the slot after respawn.
 
 ## 8. Commands
 
-- [ ] 8.1 `/curios list | set | add | remove | replace | clear | drop | reset` with the slot type argument. Check each
+- [x] 8.1 `/curios list | set | add | remove | replace | clear | drop | reset` with the slot type argument. Check each
       in game as an operator, and that a player who is not an operator cannot run them.
 
 ## 9. Drawing and the API
 
-- [ ] 9.1 The client cache from the synced attachment, the player render layer and the `CurioRenderer` registry.
+- [x] 9.1 The client cache from the synced attachment, the player render layer and the `CurioRenderer` registry.
       Check in game with a test renderer (a cube on the head) on our player and on a second player; the render
       switch hides it for both.
 - [ ] 9.2 The public API in `src/api/` with doc comments: slot types, find and change equipped items, modifiers,

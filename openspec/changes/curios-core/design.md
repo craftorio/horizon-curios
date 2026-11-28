@@ -135,6 +135,12 @@ original does.
     click (found in game, 2026-11-29). A multiple of 9 avoids this without an engine change.
   - A shift-click in the engine's backed menu moves an inventory stack only into the backed slots. An item that no
     curio slot takes stays where it is; vanilla would move it between the inventory and the hotbar.
+  - A click that the mod does itself (a drag, a number key, a double click, a throw) changes the menu after the
+    engine sent it to the client. The engine sends a backed menu again only after its own clicks or when a backing
+    gets shorter, so the mod backs the menu once with one more place and then with its own places (`menu::resend`).
+  - Slot counts from vanilla armour (`curios:<slot>` in `minecraft:attribute_modifiers`) need the attributes
+    `curios:<slot>` in the attribute registry. A Horizon mod cannot add an attribute, so only curio items change slot
+    counts now (`curios:attribute_modifiers`).
   - 1.3: statics are shared. A test mod that declares `curios = "^0.1"` and calls our function changes the same
     static that Curios reads (the count was 2 with both mods). The registries stay Rust statics (D1).
 - **Slot rules.** `menu_slot_rules` allows a stack only where the slot's validators allow it. A slot holds a full stack of

@@ -7,7 +7,7 @@ TheIllusiveC4, for Craftorio's Horizon server.
 **Status: in work.** The plan is the OpenSpec change `openspec/changes/curios-core/` (approved by the owner,
 2026-11-29). The next change, `openspec/changes/curios-more/`, adds the rest of the original.
 
-## What it will give
+## What it gives
 
 - Accessory slots for players: a ring, a necklace, a belt, a charm, a head slot and more. The slot types, their
   order and their icons are those of Curios API.
@@ -15,6 +15,48 @@ TheIllusiveC4, for Craftorio's Horizon server.
 - Accessories on the player model, with a switch to hide them.
 - An API for other mods: slot types and slots in data files (the format of Curios API), item tags `curios:<slot>`,
   and Rust functions that other native mods call (equip, find, events, attribute modifiers).
+
+## For mod authors
+
+### Data files
+
+The format is that of Curios API, so the data files of its mods work without a change.
+
+- `data/<namespace>/curios/slots/<id>.json`: a slot type (`size`, `operation`, `order`, `icon`, `add_cosmetic`,
+  `use_native_gui`, `render_toggle`, `drop_rule`, `validators`, `entities`, `replace`). Files of the same id merge
+  as in the original.
+- `data/<namespace>/curios/entities/<name>.json`: which entities have which slot types.
+- The item tag `curios:<slot>` lets an item into that slot type; `curios:curio` lets it into every slot type.
+- The data component `curios:attribute_modifiers` gives attribute modifiers while the stack is worn. An entry of
+  type `curios:<slot>` changes the slot count of that slot type:
+
+```
+/give @s minecraft:gold_nugget[curios:attribute_modifiers={modifiers:[{type:"minecraft:max_health",
+  id:"mymod:ring_health",amount:4.0d,operation:"add_value",slot:"ring"}]}]
+```
+
+### Rust API
+
+A native mod declares `curios = "^0.1"` in `[dependencies]` of its `horizon-mod.toml` and uses the crate alias
+`curios`. The functions are in `curios::api` (see its doc comments):
+
+- `register_item(item, behaviour)`: a `CurioItem` for an item id: `tick`, `on_equip`, `on_unequip`, `can_equip`,
+  `can_unequip`, `drop_rule`, `can_equip_from_use` (a right-click puts it on), `equip_sound`.
+- `register_validator(id, validator)`: a slot validator that slot files name in `validators`.
+- `register_renderer(item, renderer)`: a `CurioRenderer` that draws the worn stack on the player model. The pose
+  starts at the player's feet, turned with the body.
+- `equipped`, `find`, `set_stack`, `slot_modifier`: read and change the slots of a player on the server.
+- The engine hook `mod_slot_will_change` can refuse a change of a slot. Its source is `curios:menu` (the screen),
+  `curios:command` or `curios:api` (the item place `curios:slot`, also equip from use). The death drops do not ask.
+- The engine hook `mod_slot_changed` tells about each change of an active slot, on the next server tick, with the
+  source `curios:tick`.
+- The item place `curios:slot` (`ItemPlace::Mod`) reaches one slot through the engine's item transactions.
+
+### Commands and settings
+
+- `/curios list | replace | set | add | remove | clear | drop | reset`, for operators of level 2.
+- The server setting `keep_curios` in `curios-server.toml`: `on` keeps the curios on death, `off` drops them,
+  `default` follows the game rule `keepInventory`. Dropped curios go into a Knockout body.
 
 ## License and credits
 

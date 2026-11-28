@@ -3,7 +3,7 @@
 //! in `clicks`.
 
 use super::net::ToServer;
-use super::{places, store};
+use super::{cursor, places, store};
 use crate::layout::{self, Page, PageSlot};
 use mod_api::{MenuReplace, MenuSlotPlace, ServerHost, Text};
 use std::collections::HashMap;
@@ -109,11 +109,25 @@ pub fn tick(host: &mut dyn ServerHost) {
             continue;
         }
         let list = backing(host, player, page);
-        if handle.back_mod_menu_slots(host, window, list).is_err() && tries < 5 {
-            PENDING
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .push((player, window, page, tries + 1));
+        match handle.back_mod_menu_slots(host, window, list) {
+            Ok(()) if cursor::waiting(player) == Some(-1) => {
+                cursor::put(host, player, window);
+                resend(host, player);
+            }
+            Ok(()) => {}
+            Err(_) if tries < 5 => {
+                PENDING
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .push((player, window, page, tries + 1))
+            }
+            Err(_) => cursor::give_back(host, player),
+        }
+    }
+    // the stacks that go back to the inventory screen's cursor
+    for player in cursor::waiting_for(0) {
+        if opened(player).is_none() {
+            cursor::put(host, player, 0);
         }
     }
 }
@@ -164,9 +178,20 @@ pub fn closed(player: u128, window: i32) {
 pub fn received(host: &mut dyn ServerHost, player: u128, message: ToServer) {
     match message {
         ToServer::Open => {
-            open(host, player, 0, false);
+            // from the inventory screen: its cursor stack goes onto the Curios screen's cursor
+            cursor::take(host, player, 0, -1);
+            if !open(host, player, 0, false) {
+                cursor::give_back(host, player);
+            }
         }
         ToServer::Back => {
+            // the client opens the inventory screen itself, and that closes this menu: a close from here would
+            // come after it and close the inventory screen too
+            if let Some((window, _)) = opened(player) {
+                cursor::take(host, player, window, 0);
+            }
+        }
+        ToServer::Close => {
             if opened(player).is_some() {
                 host.close_menu(player);
             }

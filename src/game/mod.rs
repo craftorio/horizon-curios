@@ -3,6 +3,7 @@
 pub mod clicks;
 pub mod client;
 pub mod commands;
+pub mod cursor;
 pub mod data;
 pub mod death;
 pub mod equip;

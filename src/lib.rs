@@ -93,7 +93,8 @@ impl Hooks for Mod {
         events::respawned(event.player);
     }
 
-    fn player_logged_out(&self, _host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+    fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        game::cursor::give_back(host, event.player);
         events::left(event.player);
     }
 

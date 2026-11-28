@@ -186,6 +186,6 @@ pub fn key_in_screen(host: &dyn ClientHost, screen: &ScreenView<'_>, key: &str) 
     if bound.as_deref() != Some(key) {
         return false;
     }
-    net::send(host, &ToServer::Back);
+    net::send(host, &ToServer::Close);
     true
 }
