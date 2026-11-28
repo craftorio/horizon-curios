@@ -1,0 +1,13 @@
+[package]
+name = "craftorio-curios"
+version = "0.1.0"
+license = "GPL-3.0-only"
+edition = "2024"
+publish = false
+
+[dependencies]
+# The mod API of the craftorio/horizon checkout beside this one, the one the shipped game is built from.
+horizon-mod-api = { path = "../horizon/crates/horizon-mod-api" }
+
+# A mod is its own project, not a member of any workspace.
+[workspace]

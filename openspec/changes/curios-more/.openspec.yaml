@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-29
+# The design and the spec deltas come when this change starts (see proposal.md).
+skip_specs: true

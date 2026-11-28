@@ -1,0 +1,20 @@
+# The manifest. A native mod with side "both": in the server engine and in the client that Craftorio builds.
+# The id is `curios`, the id of the original, so that the data files and item tags of other mods
+# (`data/<ns>/curios/slots/`, `data/<ns>/curios/entities/`, `curios:<slot>` tags) work without a change.
+# Other native mods use this mod's root crate as a library (the Cargo alias `curios`).
+id = "curios"
+name = "Curios"
+version = "0.1.0"
+description = "Accessory slots for players: rings, necklaces, a belt, a charm and more, a screen for them, and an API that other mods build on. A port of Curios API."
+authors = ["Craftorio"]
+credits = "A port of Curios API by TheIllusiveC4 (C4) and its contributors (https://github.com/TheIllusiveC4/Curios)."
+license = "GPL-3.0-only"
+license_url = "https://www.gnu.org/licenses/gpl-3.0.html"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "ecf595de0b1dcafcafc45624cff48e5230d5cc56"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
