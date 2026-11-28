@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": "Curios test items: vanilla items in the curio slot tags",
+    "pack_format": 94,
+    "min_format": [0, 0],
+    "max_format": [999, 0]
+  }
+}
