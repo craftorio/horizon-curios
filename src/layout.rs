@@ -6,10 +6,13 @@ use serde::{Deserialize, Serialize};
 
 /// Curio slots on one page (the original's `maxSlotsPerPage`).
 pub const PAGE_SLOTS: usize = 48;
-/// The container slots of the menu type: a page of curio slots, the armour (feet to head) and the off hand. The
-/// curio slots come first, so that a shift-click from the inventory tries them first, as the original does for
-/// curios.
-pub const MENU_SLOTS: usize = PAGE_SLOTS + 5;
+/// The container slots of the menu type: a page of curio slots, the armour (feet to head), the off hand and one
+/// unused slot. The curio slots come first, so that a shift-click from the inventory tries them first, as the
+/// original does for curios. The count must be a multiple of 9: the engine checks the slots of a mod menu with the
+/// rules of a chest of `count / 9` rows, and with 53 slots it refused every hotbar slot but the first.
+pub const MENU_SLOTS: usize = 54;
+/// The unused slot that makes `MENU_SLOTS` a multiple of 9. Nothing backs it, and it is far outside the window.
+pub const PAD: usize = PAGE_SLOTS + 5;
 /// The first curio slot in the menu.
 pub const CURIOS: usize = 0;
 /// The first armour slot in the menu (the feet); the off hand is `ARMOUR + 4`.
@@ -163,6 +166,7 @@ impl Layout {
             .collect();
         out.extend((0..4).map(|k| Some(self.armour(k))));
         out.push(Some(self.off_hand()));
+        out.push(Some(UNUSED));
         out
     }
 }

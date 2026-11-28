@@ -129,6 +129,12 @@ original does.
     36..=40 }` (feet to head, then the off hand); the game's own rules apply (a helmet does not go on the feet). No
     backing shows the 2 × 2 crafting grid in a mod menu. So the screen is the original's inventory copy without
     the crafting grid: the curio panel, the armour, the off hand, the player model, the inventory and the hotbar.
+  - The menu has 54 container slots: a page of 48 curio slots, the armour, the off hand and one unused slot. The
+    engine checks the slots of a mod menu with the rules of a chest of `slots / 9` rows. With 53 slots that chest
+    has 5 rows, so it has no rules for the menu slots past 80, and every hotbar slot but the first refused each
+    click (found in game, 2026-11-29). A multiple of 9 avoids this without an engine change.
+  - A shift-click in the engine's backed menu moves an inventory stack only into the backed slots. An item that no
+    curio slot takes stays where it is; vanilla would move it between the inventory and the hotbar.
   - 1.3: statics are shared. A test mod that declares `curios = "^0.1"` and calls our function changes the same
     static that Curios reads (the count was 2 with both mods). The registries stay Rust statics (D1).
 - **Slot rules.** `menu_slot_rules` allows a stack only where the slot's validators allow it. A slot holds a full stack of

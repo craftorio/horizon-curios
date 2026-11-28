@@ -1,4 +1,4 @@
-use crate::layout::{ARMOUR, CURIOS, Layout, MENU_SLOTS, UNUSED, columns, pages};
+use crate::layout::{ARMOUR, CURIOS, Layout, MENU_SLOTS, PAD, UNUSED, columns, pages};
 
 #[test]
 fn columns_and_pages_of_the_original() {
@@ -32,4 +32,10 @@ fn every_menu_slot_has_a_place() {
     assert_eq!(slots[CURIOS + 8], Some(l.slot(8)));
     assert_eq!(slots[CURIOS + 9], Some(UNUSED));
     assert_eq!(slots[ARMOUR + 3], Some(l.armour(3)));
+    assert_eq!(slots[PAD], Some(UNUSED));
+    assert_eq!(
+        MENU_SLOTS % 9,
+        0,
+        "the engine checks a mod menu as a chest of whole rows"
+    );
 }
