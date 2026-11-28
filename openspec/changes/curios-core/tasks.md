@@ -61,14 +61,14 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
       screen draws the original's texture parts at the original's places; screenshots 08–19 of 21-curios.)
 - [x] 4.6 The button on the survival inventory screen and the button back. Check in game: both buttons work; the item on
       the cursor stays on the cursor (the original's `grabbed_item`); no button for a player with no slots.
-- [ ] 4.7 The key mapping `curios:open` (G): open, and close in the screen. Check in game, and in the controls screen
+- [x] 4.7 The key mapping `curios:open` (G): open, and close in the screen. Check in game, and in the controls screen
       under "Curios".
 
 ## 5. Equipping and behaviour
 
-- [ ] 5.1 Validators `curios:tag`, `curios:all`, `curios:none`, the `curio` slot rule and the registry of mod
+- [x] 5.1 Validators `curios:tag`, `curios:all`, `curios:none`, the `curio` slot rule and the registry of mod
       validators. Tests.
-- [ ] 5.2 Curse of Binding and "can unequip"; creative mode. Tests and a check in game.
+- [x] 5.2 Curse of Binding and "can unequip"; creative mode. Tests and a check in game.
 - [x] 5.3 The `CurioItem` trait and its registry; `tick`, `on_equip`, `on_unequip` from the player tick; the engine
       events `mod_slot_will_change` and `mod_slot_changed`. Check with a test item in the test data pack.
 - [x] 5.4 Equip from use (right-click) with the sound. Check in game.
@@ -101,12 +101,12 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 - [x] 9.1 The client cache from the synced attachment, the player render layer and the `CurioRenderer` registry.
       Check in game with a test renderer (a cube on the head) on our player and on a second player; the render
       switch hides it for both.
-- [ ] 9.2 The public API in `src/api/` with doc comments: slot types, find and change equipped items, modifiers,
+- [x] 9.2 The public API in `src/api/` with doc comments: slot types, find and change equipped items, modifiers,
       behaviour, validators, renderers, events. Doc tests. A short guide in `README.md` for mod authors.
 
 ## 10. Finish
 
-- [ ] 10.1 `make check` (the line limit, the license copies, fmt, clippy with `-D warnings`, tests) and
+- [x] 10.1 `make check` (the line limit, the license copies, fmt, clippy with `-D warnings`, tests) and
       `openspec validate --all --strict`.
 - [ ] 10.2 In game with the test data pack, all checks of the spec scenarios, two players, with Knockout and JEA.
 - [ ] 10.3 Ship after the owner agrees: a GitHub repository `craftorio/horizon-curios`, a line in `mods.toml` of

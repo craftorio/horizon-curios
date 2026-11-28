@@ -9,6 +9,27 @@
 //! - Events: listen to the engine hooks `mod_slot_will_change` (cancel a change) and `mod_slot_changed`; Curios
 //!   asks `mod_slot_will_change` with `source` `curios:menu`, `curios:command` or `curios:api` (the death drops do
 //!   not ask), and sends `mod_slot_changed` on the next tick with `curios:tick`.
+//!
+//! A ring that a right-click puts on, and a validator that a slot file can name in `validators`:
+//!
+//! ```
+//! use craftorio_curios::api::{self, CurioItem, SlotContext};
+//! use mod_api::ItemStack;
+//! use std::sync::Arc;
+//!
+//! struct Ring;
+//!
+//! impl CurioItem for Ring {
+//!     fn can_equip_from_use(&self, _context: &SlotContext, _stack: &ItemStack) -> bool {
+//!         true
+//!     }
+//! }
+//!
+//! api::register_item("mymod:ring", Arc::new(Ring));
+//! api::register_validator("mymod:rings_only", Arc::new(|_host, context, _stack| context.slot == "ring"));
+//! assert!(api::item("mymod:ring").is_some());
+//! assert!(api::validator("mymod:rings_only").is_some());
+//! ```
 
 mod query;
 mod registry;
