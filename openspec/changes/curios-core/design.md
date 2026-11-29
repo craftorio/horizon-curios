@@ -195,8 +195,10 @@ original does.
 - Kept stacks stay in the attachment; `copy_on_death` copies it to the new player.
 - Knockout's `living_drops` listener has priority 0, so it runs after ours and takes our stacks into the body. A
   body holds at most 41 items; more fall on the ground. We do not change Knockout here.
-- If another listener cancels the drops, the items are not lost: we put them back into the slots (the original loses
-  them).
+- If another listener cancels the drops, the curio stacks are lost, as in the original (changed in the work,
+  2026-11-29). To put them back, Curios would need a second `living_drops` listener after all others
+  (`receive_cancelled`), but a Horizon mod has one listener for each hook, and ours must run before Knockout's.
+  Knockout does not cancel the drops, so nothing is lost with it.
 
 ### D9. Commands
 
