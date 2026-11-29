@@ -127,12 +127,17 @@ original does.
     player's hook (a command).
   - 1.2: the armour and the off hand work in a mod menu with `MenuSlotPlace::EntityItems { entity: player, slot:
     36..=40 }` (feet to head, then the off hand); the game's own rules apply (a helmet does not go on the feet). No
-    backing shows the 2 × 2 crafting grid in a mod menu. So the screen is the original's inventory copy without
-    the crafting grid: the curio panel, the armour, the off hand, the player model, the inventory and the hotbar.
-  - The menu has 54 container slots: a page of 48 curio slots, the armour, the off hand and one unused slot. The
-    engine checks the slots of a mod menu with the rules of a chest of `slots / 9` rows. With 53 slots that chest
-    has 5 rows, so it has no rules for the menu slots past 80, and every hotbar slot but the first refused each
-    click (found in game, 2026-11-29). A multiple of 9 avoids this without an engine change.
+    backing shows the 2 × 2 crafting grid in a mod menu. So the first screen was the original's inventory copy
+    without the crafting grid: the curio panel, the armour, the off hand, the player model, the inventory and the
+    hotbar. In game the off-hand slot drew as a plain grey square. The owner then took the copy away (see "The
+    inventory part").
+  - The menu has 54 container slots: a page of 48 curio slots and 6 unused slots. The engine checks the slots of
+    a mod menu with the rules of a chest of `slots / 9` rows. With 53 slots that chest has 5 rows, so it has no
+    rules for the menu slots past 80, and every hotbar slot but the first refused each click (found in game,
+    2026-11-29). A multiple of 9 avoids this without an engine change. 54 is the smallest multiple of 9 that holds
+    the original's page of 48 (`maxSlotsPerPage`); a page of 45 with 45 slots would change the original's page
+    size and the pages of a player with many slots, for 9 fewer unused slots. Nothing backs the unused slots, our
+    `menu_slot_rules` lets no stack into them, and their places are far outside the window.
   - A shift-click in the engine's backed menu moves an inventory stack only into the backed slots. An item that no
     curio slot takes stays where it is; vanilla would move it between the inventory and the hotbar.
   - A click that the mod does itself (a drag, a number key, a double click, a throw) changes the menu after the
@@ -147,7 +152,20 @@ original does.
   its item, as the original's slots do (they set no lower limit). The server checks again in the place provider (D6).
 - **Pages.** A page change backs the slots again with the next page's slots. Shift-click into a full page goes to a
   page with room, as the original's `quick_move`.
-- **The inventory part.** The armour and the off hand (spike 1.2), no crafting grid.
+- **The inventory part.** Only the player's inventory and hotbar: no armour, no off hand, no player model, no
+  crafting grid (the owner's decision, 2026-11-29). Why: a mod menu cannot show the 2 × 2 crafting grid (spike 1.2),
+  and in game the off-hand slot drew as a plain grey square, so a copy of the survival inventory stays incomplete.
+  The vanilla inventory is one click (or G) away for the rest. The layout: the curio panel on the left (as before),
+  then an inventory window of 176 × 103, drawn from vanilla's chest window (`generic_54`: its top edge and its player
+  part), with the label "Inventory" at `8, 10`, the inventory at `8, 22` and the hotbar 58 lower. The screen's
+  height is the larger of 103 and the panel's height.
+- **The button back.** On the Curios screen the button is 10 × 10 at the right end of the label row of the
+  inventory window (`left + 159, 9`), above the last column; the original's place, the corner of the player model,
+  is gone with the model. On the survival inventory screen the button stays at the original's place. A click on the
+  button back sends `Back` (the server takes the cursor stack), then the client closes the Curios screen as Escape
+  does and opens the inventory: `open_inventory` refuses while a screen is open.
+- **The off-hand key (F).** Over a curio slot it still swaps the slot's stack with the off hand, as vanilla's chest
+  screens do, although the off hand is not on the screen.
 - **Opening.** A CUI button on the survival inventory screen (`Target::screen("inventory")` with the inventory menu,
   as CUI's docs say) and a key mapping `curios:open` (G). The client sends a CUI event; the server opens the menu.
   The key in the Curios screen closes it. The button shows only when the player has a visible slot. The button in the

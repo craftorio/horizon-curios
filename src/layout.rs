@@ -1,30 +1,31 @@
-//! The Curios screen (`CuriosMenu`, `CuriosScreen`): the curio panel on the left, then a copy of the survival
-//! inventory without its crafting grid (spike 1.2). All places are GUI pixels from the screen's top left, which is
-//! the panel's left edge. No engine types.
+//! The Curios screen (`CuriosMenu`, `CuriosScreen`): the curio panel on the left, then the player's inventory and
+//! hotbar (the owner's decision, 2026-11-29: no armour, off hand, player model or crafting grid). All places are GUI
+//! pixels from the screen's top left, which is the panel's left edge. No engine types.
 
 use serde::{Deserialize, Serialize};
 
 /// Curio slots on one page (the original's `maxSlotsPerPage`).
 pub const PAGE_SLOTS: usize = 48;
-/// The container slots of the menu type: a page of curio slots, the armour (feet to head), the off hand and one
-/// unused slot. The curio slots come first, so that a shift-click from the inventory tries them first, as the
-/// original does for curios. The count must be a multiple of 9: the engine checks the slots of a mod menu with the
-/// rules of a chest of `count / 9` rows, and with 53 slots it refused every hotbar slot but the first.
+/// The container slots of the menu type: a page of curio slots, then unused slots up to a multiple of 9. The engine
+/// checks the slots of a mod menu with the rules of a chest of `count / 9` rows; with 53 slots it refused every
+/// hotbar slot but the first. 54 is the smallest multiple of 9 that holds the original's page of 48.
 pub const MENU_SLOTS: usize = 54;
-/// The unused slot that makes `MENU_SLOTS` a multiple of 9. Nothing backs it, and it is far outside the window.
-pub const PAD: usize = PAGE_SLOTS + 5;
-/// The first curio slot in the menu.
+/// The first curio slot in the menu. The curio slots come first, so that a shift-click from the inventory tries
+/// them.
 pub const CURIOS: usize = 0;
-/// The first armour slot in the menu (the feet); the off hand is `ARMOUR + 4`.
-pub const ARMOUR: usize = PAGE_SLOTS;
-/// The off hand in the menu.
-pub const OFF_HAND: usize = PAGE_SLOTS + 4;
+/// The first unused slot (`PAGE_SLOTS..MENU_SLOTS`). Nothing backs these slots, no stack may go in, and they are far
+/// outside the window.
+pub const UNUSED_FROM: usize = PAGE_SLOTS;
 /// The original's `minimumColumns`.
 pub const MIN_COLUMNS: usize = 1;
 /// Where an unused slot goes: far outside the window.
 pub const UNUSED: [f32; 2] = [-10000.0, -10000.0];
-/// The vanilla inventory window.
-pub const INVENTORY_SIZE: [f32; 2] = [176.0, 166.0];
+/// The inventory window: the player's part of vanilla's chest window (`generic_54`), with a 7 pixel top edge.
+pub const INVENTORY_SIZE: [f32; 2] = [176.0, 103.0];
+/// The first slot of the player's inventory in the inventory window (the hotbar is 58 lower).
+pub const INVENTORY_FIRST: [f32; 2] = [8.0, 22.0];
+/// The label "Inventory" in the inventory window.
+pub const INVENTORY_LABEL: [f32; 2] = [8.0, 10.0];
 
 /// One curio slot of the page, as the server tells the client in the menu's extra data.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -125,18 +126,9 @@ impl Layout {
         ]
     }
 
-    /// Armour slot `k` of the menu (0 is the feet, 3 the head), as vanilla's: head at the top.
-    pub fn armour(&self, k: usize) -> [f32; 2] {
-        [self.left() + 8.0, 8.0 + 18.0 * (3 - k.min(3)) as f32]
-    }
-
-    pub fn off_hand(&self) -> [f32; 2] {
-        [self.left() + 77.0, 62.0]
-    }
-
     /// The first slot of the player's inventory (the hotbar is 58 lower).
     pub fn inventory(&self) -> [f32; 2] {
-        [self.left() + 8.0, 84.0]
+        [self.left() + INVENTORY_FIRST[0], INVENTORY_FIRST[1]]
     }
 
     /// The render switch of curio slot `i`: 8 × 8 at the slot's `x + 12, y − 1`.
@@ -152,22 +144,24 @@ impl Layout {
         [[l - 28.0, 2.0, 11.0, 12.0], [l - 17.0, 2.0, 11.0, 12.0]]
     }
 
-    /// The Curios button of this screen, which goes back to the inventory: the original's place on the survival
-    /// inventory (top left corner of the player model), 10 × 10.
+    /// The Curios button of this screen, which goes back to the inventory, 10 × 10: at the right end of the label
+    /// row of the inventory window, above the last column. This screen has no player model, the original's place.
     pub fn back_button(&self) -> [f32; 4] {
-        [self.left() + 28.0, 10.0, 10.0, 10.0]
+        [self.left() + INVENTORY_SIZE[0] - 17.0, 9.0, 10.0, 10.0]
     }
 
-    /// Every slot of the menu type, in its order: the page, the armour (feet to head), the off hand. The engine wants
-    /// a place for every slot; the curio slots that the page does not use go far outside the window.
+    /// Every slot of the menu type, in its order: the page, then the unused slots. The engine wants a place for
+    /// every slot; the slots that the page does not use go far outside the window.
     pub fn menu_slots(&self) -> Vec<Option<[f32; 2]>> {
-        let mut out: Vec<Option<[f32; 2]>> = (0..PAGE_SLOTS)
-            .map(|i| Some(if i < self.n { self.slot(i) } else { UNUSED }))
-            .collect();
-        out.extend((0..4).map(|k| Some(self.armour(k))));
-        out.push(Some(self.off_hand()));
-        out.push(Some(UNUSED));
-        out
+        (0..MENU_SLOTS)
+            .map(|i| {
+                Some(if i < self.n.min(PAGE_SLOTS) {
+                    self.slot(i)
+                } else {
+                    UNUSED
+                })
+            })
+            .collect()
     }
 }
 

@@ -17,6 +17,7 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 - [x] 1.2 Mod menu with the player's armour, off hand and 2 × 2 crafting slots (open question 4). Check in game:
       armour goes on in the menu; the crafting result works and the grid items go back to the inventory on close
       (the bug that Curios 17.0.2 fixed). Write the result into `design.md`.
+      Later (the owner, 2026-11-29): the screen shows no armour, off hand, model or crafting grid (task 4.8).
 - [x] 1.3 Shared statics across mods (design D1). A test mod that declares `curios = "^0.1"` registers a validator;
       Curios uses it. Check in game (or in the launcher's build with a log line) that one copy of the registry exists.
       Write the result into `design.md`.
@@ -61,8 +62,18 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
       screen draws the original's texture parts at the original's places; screenshots 08–19 of 21-curios.)
 - [x] 4.6 The button on the survival inventory screen and the button back. Check in game: both buttons work; the item on
       the cursor stays on the cursor (the original's `grabbed_item`); no button for a player with no slots.
+      Later (2026-11-29, task 4.8): the button back did not work. `open_inventory` refuses while a screen is open, and
+      the first check could not tell the two screens apart. Now the client closes the Curios screen first. Open: the
+      stack on the cursor goes onto the server's inventory cursor, but the client does not draw it there; the next
+      click in the inventory puts it down, and the Curios button or a close brings it back.
 - [x] 4.7 The key mapping `curios:open` (G): open, and close in the screen. Check in game, and in the controls screen
       under "Curios".
+- [x] 4.8 The Curios screen without the survival inventory copy (the owner's decision, 2026-11-29; design.md D5
+      "The inventory part"): the curio panel and the player's inventory and hotbar only; 54 menu slots (48 curio,
+      6 unused that take nothing); the button back in the label row. Check in game: open with G and with the
+      button, go back, a curio in and out by click, shift-click, drag and a number key, pages, close with an item on
+      the cursor. Screenshots before and after (`26-curios-screen`). Done in game (2026-11-29): all of these
+      work; the off-hand key (F) over a curio slot swaps with the off hand; shift-click on page 2 works.
 
 ## 5. Equipping and behaviour
 

@@ -12,7 +12,8 @@ of the original.
 
 - Accessory slots for players: a ring, a necklace, a belt, a charm, a head slot and more. The slot types, their
   order and their icons are those of Curios API.
-- A screen with these slots. A button on the inventory screen and a key open it.
+- A screen with these slots and the player's inventory and hotbar. A button on the inventory screen and a key (G)
+  open it; a button on it goes back to the inventory.
 - Accessories on the player model, with a switch to hide them.
 - An API for other mods: slot types and slots in data files (the format of Curios API), item tags `curios:<slot>`,
   and Rust functions that other native mods call (equip, find, events, attribute modifiers).

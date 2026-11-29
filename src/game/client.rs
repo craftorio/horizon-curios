@@ -107,6 +107,9 @@ pub fn tick(host: &mut dyn ClientHost) {
         net::send(&*host, &ToServer::Open);
     }
     if with(|c| std::mem::take(&mut c.want_inventory)) {
+        // `open_inventory` refuses while a screen is open: close the Curios screen first, as Escape does (the
+        // server gets the container close after the message `Back`, which took the cursor stack)
+        host.close_screen();
         host.open_inventory();
     }
     let Some(local) = host.local_player() else {

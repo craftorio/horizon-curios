@@ -85,7 +85,7 @@ fn open_now(host: &mut dyn ServerHost, player: u128, page: usize, in_place: bool
     } else {
         MenuReplace::CloseFirst
     };
-    let title = Text::translate("container.crafting", Vec::new());
+    let title = Text::translate("curios.name", Vec::new());
     let Ok(Some(window)) = handle.open_mod_menu(host, menu, title, extra, None, replace) else {
         return false;
     };
@@ -108,7 +108,7 @@ pub fn tick(host: &mut dyn ServerHost) {
         if opened(player) != Some((window, page)) {
             continue;
         }
-        let list = backing(host, player, page);
+        let list = backing(player, page);
         match handle.back_mod_menu_slots(host, window, list) {
             Ok(()) if cursor::waiting(player) == Some(-1) => {
                 cursor::put(host, player, window);
@@ -132,32 +132,26 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// The places of the menu's slots: the whole page (its handler has a slot for each, unused ones take nothing),
-/// then the armour (36 to 39, feet to head) and the off hand (40). The unused slot `layout::PAD` stays unbacked.
-fn backing(host: &dyn ServerHost, player: u128, page: usize) -> Vec<MenuSlotPlace> {
+/// The places of the menu's slots: the whole page (its handler has a slot for each, unused ones take nothing). The
+/// unused slots from `layout::UNUSED_FROM` stay unbacked.
+fn backing(player: u128, page: usize) -> Vec<MenuSlotPlace> {
     let key = places::panel_key(store::number(player), page);
-    let Some(handle) = host.player(player) else {
-        return Vec::new();
-    };
-    let entity = handle.entity();
-    let mut list: Vec<MenuSlotPlace> = (0..layout::PAGE_SLOTS)
+    (0..layout::PAGE_SLOTS)
         .map(|slot| MenuSlotPlace::ModItem {
             provider: places::PANEL,
             key,
             slot,
         })
-        .collect();
-    list.extend((36..=40).map(|slot| MenuSlotPlace::EntityItems { entity, slot }));
-    list
+        .collect()
 }
 
 /// Sends the whole menu and the cursor to the client again, after a click that the mod did itself (a drag, a
 /// double click, a throw, a number key). The engine resends a menu only after its own clicks, or when a backing
-/// gets shorter, so the menu is backed once with the unused slot `layout::PAD` too and then without it.
+/// gets shorter, so the menu is backed once with the first unused slot too and then without it.
 pub fn resend(host: &mut dyn ServerHost, player: u128) {
     let Some((window, page)) = opened(player) else { return };
     let Some(handle) = host.player(player) else { return };
-    let list = backing(&*host, player, page);
+    let list = backing(player, page);
     let mut longer = list.clone();
     longer.extend(list.first().copied());
     if handle.back_mod_menu_slots(host, window, longer).is_ok() {
@@ -185,8 +179,8 @@ pub fn received(host: &mut dyn ServerHost, player: u128, message: ToServer) {
             }
         }
         ToServer::Back => {
-            // the client opens the inventory screen itself, and that closes this menu: a close from here would
-            // come after it and close the inventory screen too
+            // the client closes this menu and opens the inventory screen itself: a close from here would come
+            // after it and close the inventory screen too
             if let Some((window, _)) = opened(player) {
                 cursor::take(host, player, window, 0);
             }

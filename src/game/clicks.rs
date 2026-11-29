@@ -115,8 +115,9 @@ fn spread(host: &mut dyn ServerHost, menu: MenuRef, slots: &[usize], one: bool) 
     });
 }
 
-/// A number key over a slot: the stack of the slot and the stack of hotbar slot `button` (40 is the off hand) trade
-/// places. Nothing moves when one side refuses the other's stack.
+/// A number key over a slot: the stack of the slot and the stack of hotbar slot `button` trade places. Button 40 is
+/// the off-hand key (F): the screen shows no off-hand slot, but vanilla's chest screens swap with the off hand too,
+/// so this one does as well. Nothing moves when one side refuses the other's stack.
 fn swap(host: &mut dyn ServerHost, menu: MenuRef, player: u128, slot: usize, button: i32) {
     let other = match button {
         0..=8 => ItemPlace::PlayerSlot { player, slot: button },

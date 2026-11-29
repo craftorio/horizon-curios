@@ -1,18 +1,21 @@
 //! The Curios screen on the client (`CuriosScreen`): its layout (from the page that the server put into the menu's
-//! extra data), the background (vanilla's inventory, the curio panel of the original's `inventory.png`), the icons
-//! of empty slots, the render switches, the page buttons, the button back to the inventory and the tooltips.
+//! extra data), the background (the player's part of vanilla's chest window, the curio panel of the original's
+//! `inventory.png`), the icons of empty slots, the render switches, the page buttons, the button back to the
+//! inventory and the tooltips.
 
 use super::menu::MENU;
 use super::net::{self, ToServer};
-use crate::layout::{ARMOUR, CURIOS, Layout, OFF_HAND, Page, inside};
-use mod_api::{ClientHost, DrawContext, GuiEntity, GuiEntityLook, GuiEntityView, MenuScreenEvent, Screen, ScreenView};
+use crate::layout::{CURIOS, INVENTORY_LABEL, Layout, Page, UNUSED_FROM, inside};
+use mod_api::{ClientHost, DrawContext, MenuScreenEvent, Screen, ScreenView};
 use std::sync::Mutex;
 
 /// The page of the Curios screen that is open on this client.
 static OPEN: Mutex<Option<Page>> = Mutex::new(None);
 const PANEL: &str = "curios:gui/curios/inventory";
-const INVENTORY: &str = "minecraft:gui/container/inventory";
-const PANEL_GREY: u32 = 0xFFC6_C6C6;
+/// Vanilla's chest window: its top edge and its player part make the inventory window.
+const CHEST: &str = "minecraft:gui/container/generic_54";
+/// The colour of vanilla's container labels.
+const LABEL: u32 = 0xFF40_4040;
 
 fn page() -> Option<Page> {
     OPEN.lock().unwrap_or_else(|p| p.into_inner()).clone()
@@ -60,13 +63,11 @@ pub struct CuriosMenu;
 
 #[mod_api::horizon_part]
 impl mod_api::MenuPart for CuriosMenu {
-    /// The off hand of this menu takes only a shield or a totem, so that a shift-click from the inventory does not
-    /// put every item there (vanilla's inventory menu puts only such items there).
-    fn menu_slot_rules(&self, host: &dyn mod_api::Host, event: &mut mod_api::MenuSlotRulesEvent<'_>) {
-        if event.menu == MENU && event.slot == OFF_HAND {
-            let ok = ["minecraft:shield", "minecraft:totem_of_undying"];
-            let id = super::rules::item_id(host, event.stack);
-            event.may_place &= id.is_some_and(|id| ok.contains(&id.as_str()));
+    /// The unused slots of this menu (they only make the slot count a multiple of 9) take nothing, so that no
+    /// click or shift-click puts a stack into a slot that nothing backs.
+    fn menu_slot_rules(&self, _host: &dyn mod_api::Host, event: &mut mod_api::MenuSlotRulesEvent<'_>) {
+        if event.menu == MENU && event.slot >= UNUSED_FROM {
+            event.may_place = false;
         }
     }
 
@@ -99,8 +100,8 @@ fn ours(screen: &ScreenView<'_>) -> bool {
     screen.menu == Some(MENU)
 }
 
-/// `screen_render_background`: vanilla's inventory window without its crafting grid, the curio panel, and the
-/// icons of the empty curio slots.
+/// `screen_render_background`: the curio panel, the icons of the empty curio slots, and the inventory window (the
+/// top edge and the player part of vanilla's chest window) with its label.
 pub fn background(host: &dyn ClientHost, draw: &mut dyn DrawContext, screen: &ScreenView<'_>) {
     if !ours(screen) {
         return;
@@ -109,21 +110,19 @@ pub fn background(host: &dyn ClientHost, draw: &mut dyn DrawContext, screen: &Sc
     let l = layout_of(&page);
     let [x, y] = [screen.rect[0], screen.rect[1]];
     let left = x + l.left();
-    blit(draw, INVENTORY, [0.0, 0.0, 176.0, 166.0], [left, y]);
-    // the crafting grid and its label: this menu has none (spike 1.2)
-    draw.fill([left + 87.0, y + 6.0, 82.0, 58.0], PANEL_GREY);
-    // the empty armour and off-hand slots: vanilla's icons
-    let menu = host.screen_menu();
-    let icons = ["boots", "leggings", "chestplate", "helmet", "shield"];
-    for (k, icon) in icons.iter().enumerate() {
-        let empty = menu.and_then(|m| m.slot(host, ARMOUR + k)).is_none_or(|s| s.is_none());
-        let at = if k < 4 { l.armour(k) } else { l.off_hand() };
-        if empty {
-            let name = format!("minecraft:gui/sprites/container/slot/{icon}");
-            blit(draw, &name, [0.0, 0.0, 16.0, 16.0], [x + at[0], y + at[1]]);
-        }
-    }
+    blit(draw, CHEST, [0.0, 0.0, 176.0, 7.0], [left, y]);
+    blit(draw, CHEST, [0.0, 126.0, 176.0, 96.0], [left, y + 7.0]);
+    let label = host
+        .translate("container.inventory")
+        .unwrap_or_else(|| "Inventory".into());
+    draw.text(
+        &label,
+        [left + INVENTORY_LABEL[0], y + INVENTORY_LABEL[1]],
+        LABEL,
+        false,
+    );
     panel(draw, &l, [x, y]);
+    let menu = host.screen_menu();
     for (i, slot) in page.slots.iter().enumerate() {
         let [sx, sy] = l.slot(i);
         let empty = menu.and_then(|m| m.slot(host, CURIOS + i)).is_none_or(|s| s.is_none());
@@ -192,17 +191,6 @@ pub fn foreground(host: &dyn ClientHost, draw: &mut dyn DrawContext, screen: &Sc
             let v = 25.0 + if active { 0.0 } else { 12.0 };
             blit(draw, PANEL, [u, v, 11.0, 12.0], [x + r[0], y + r[1]]);
         }
-    }
-    if let Some(player) = host.local_player() {
-        // the box's corners (x0, y0, x1, y1), as vanilla's `renderEntityInInventoryFollowsMouse`
-        let (x0, y0) = (x + l.left() + 26.0, y + 8.0);
-        let view = GuiEntityView::new(
-            [x0, y0, x0 + 49.0, y0 + 70.0],
-            30.0,
-            0.0625,
-            GuiEntityLook::At(screen.mouse),
-        );
-        let _ = draw.entity(&GuiEntity::existing(player.entity()), view);
     }
     let back = l.back_button();
     let sprite = if inside(back, mouse) {

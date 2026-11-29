@@ -8,8 +8,9 @@ them: tick a feature here when its change ships.
 
 - [x] Slot types and entity slots from data files, in the format of the original; `/reload` reads them again.
 - [x] Default player slots: head, necklace, back, belt, two rings, bracelet, charm.
-- [x] The Curios screen: a button on the inventory screen, the key G (it can be changed in the controls screen),
-      pages, render switches, slot icons and tooltips.
+- [x] The Curios screen: the curio panel with the player's inventory and hotbar (no armour, off hand or player
+      model; the owner, 2026-11-29), a button on the inventory screen and one back, the key G (it can be changed in
+      the controls screen), pages, render switches, slot icons and tooltips.
 - [x] Clicks, shift-clicks on one page, drag, double click, throw, number keys; the cursor item stays between the
       inventory and the Curios screen.
 - [x] Equip from use (a right click), with its sound.

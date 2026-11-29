@@ -80,6 +80,8 @@ question 1 the answer written there. The design uses these answers.
    player model) and puts the curio panel on its left. *Recommended:* the same, if the first task shows that a
    mod menu can show the armour, off hand and crafting slots of the player. If not: the curio panel and the player's
    inventory and hotbar only, the armour and the model drawn, and a later task for the rest.
+   *The owner's decision, 2026-11-29 (after spike 1.2 and the check in game):* the curio panel and the player's
+   inventory and hotbar only, with no armour, off hand, model or crafting grid (design.md D5, task 4.8).
 5. **Cosmetic slots in v1?** *Recommended:* no. v1 reads `add_cosmetic` and keeps cosmetic stacks in the saved data,
    so nothing is lost. The cosmetic switch on the screen and the drawing of cosmetic items come in `curios-more`.
 6. **Curio items and Knockout bodies.** *Recommended:* yes. Curios adds the dropped curios to the death drops with a
