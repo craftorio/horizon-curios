@@ -49,8 +49,12 @@ shipped and we start this change.
 - REI and EMI: the original turns them off.
 - The data fixer of the original (`MixinV1460`): Horizon worlds need no Java data fixes.
 
-## Open questions for the owner
+## Answers of the owner (2026-11-29)
 
-1. **Native mixins for piglins, powder snow and `Inventory.contains`?** *Recommended:* yes, in this mod, when a mod
-   that we port needs them (Artifacts needs piglins and powder snow).
-2. **The entity selector option and NBT predicates?** *Recommended:* leave them out until a data pack needs them.
+1. **Native mixins for piglins, powder snow and `Inventory.contains`:** yes, in this mod, when a mod that we port
+   needs them (Artifacts needs piglins and powder snow).
+2. **The entity selector option and NBT predicates:** put off until a data pack needs them. `ROADMAP.md` keeps
+   them under "Put off".
+3. **The Horizon changes that Curios needs** (shift-click to another page, slot counts from vanilla armour, curios
+   back into their slots when another mod cancels the drops): agreed, as technical debt in
+   `craftorio-launcher/docs/horizon-fork.md`.

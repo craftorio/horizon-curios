@@ -24,14 +24,14 @@ Write `design.md` and the spec deltas before the code. Each task ends with a che
 
 - [ ] 4.1 Fortune, Looting, Mending, Fortune experience. Check in game with test items.
 - [ ] 4.2 The ender mask and freeze immunity. Check in game.
-- [ ] 4.3 Piglins and powder snow: a native mixin (after the owner agrees). Check in game.
-- [ ] 4.4 `Inventory.contains` and `hasAnyMatching`: a native mixin (after the owner agrees). Check with a test.
+- [ ] 4.3 Piglins and powder snow: a native mixin (the owner agreed, 2026-11-29). Check in game.
+- [ ] 4.4 `Inventory.contains` and `hasAnyMatching`: a native mixin (the owner agreed, 2026-11-29). Check with a test.
 
 ## 5. Data and commands
 
 - [ ] 5.1 The loot function `curios:set_curio_attributes`. Tests of its JSON; check with a loot table.
 - [ ] 5.2 The advancement trigger `curios:equip_curio`. Check with a test advancement.
-- [ ] 5.3 The selector option and NBT predicates, if the owner wants them.
+- [ ] 5.3 The selector option and NBT predicates: put off until a data pack needs them (the owner, 2026-11-29).
 
 ## 6. Drawing and text
 
