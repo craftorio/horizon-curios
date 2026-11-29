@@ -109,6 +109,9 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 - [x] 10.1 `make check` (the line limit, the license copies, fmt, clippy with `-D warnings`, tests) and
       `openspec validate --all --strict`.
 - [ ] 10.2 In game with the test data pack, all checks of the spec scenarios, two players, with Knockout and JEA.
+      Done in game (2026-11-29, Host and Guest, with Knockout, JEA and a test mod): every scenario but three. Open:
+      "Shift-click" to another page and "A helmet gives a ring slot" need engine changes (docs/horizon-fork.md of
+      craftorio-launcher); "Many slots" shows the page text as the tooltip of the page buttons, as the original does.
 - [ ] 10.3 Ship after the owner agrees: a GitHub repository `craftorio/horizon-curios`, a line in `mods.toml` of
       `../horizon-server`, the client and the server together (`make horizon-release` in craftorio-launcher). Check
       on the dev server with two players. Archive this change.
