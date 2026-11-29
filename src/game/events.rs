@@ -13,6 +13,9 @@ use std::sync::Mutex;
 struct Seen {
     generation: u64,
     stacks: BTreeMap<(String, usize), Compound>,
+    /// Ticks until the modifiers go on again after a respawn (the engine sets up the new player's attributes after
+    /// the respawn hook, so modifiers applied at once are lost).
+    again_in: u32,
 }
 
 static SEEN: Mutex<Option<HashMap<u128, Seen>>> = Mutex::new(None);
@@ -40,14 +43,13 @@ pub fn left(player: u128) {
     store::forget(player);
 }
 
-/// A player came back after death or from the End: the attribute modifiers are applied again on the next tick.
+/// A player came back after death or from the End: the attribute modifiers go on again `AGAIN_AFTER` ticks later.
 pub fn respawned(player: u128) {
-    with(|m| {
-        if let Some(seen) = m.get_mut(&player) {
-            seen.stacks.clear();
-        }
-    });
+    with(|m| m.entry(player).or_default().again_in = AGAIN_AFTER);
 }
+
+/// Ticks after a respawn before the modifiers go on again.
+const AGAIN_AFTER: u32 = 10;
 
 /// Writes `stack` into the slot of `context`, after `mod_slot_will_change`. False when the slot is not there or a
 /// listener refused it.
@@ -88,10 +90,21 @@ pub fn tick(host: &mut dyn ServerHost, player: u128) {
     }
     let mut inventory = store::read(host, player);
     let entity = host.player(player).map_or(-1, |p| p.entity().id() as i32);
+    // a new entity (a respawn, the way back from the End): its modifiers are applied again below
     if inventory.entity != entity {
         inventory.entity = entity;
         store::write(host, player, inventory.clone());
+        with(|m| m.entry(player).or_default().stacks.clear());
     }
+    with(|m| {
+        let seen = m.entry(player).or_default();
+        if seen.again_in > 0 {
+            seen.again_in -= 1;
+            if seen.again_in == 0 {
+                seen.stacks.clear();
+            }
+        }
+    });
     let mut now: BTreeMap<(String, usize), Compound> = BTreeMap::new();
     for h in &inventory.handlers {
         for index in 0..h.size() {
