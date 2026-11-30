@@ -52,6 +52,6 @@
   "curios.open.button": "Curios",
   "curios.back.button": "Инвентарь",
   "gui.curios.extra": "Другие слоты",
-  "gui.curios.locked": "Нет слота этого типа",
-  "gui.curios.locked.hint": "Его могут добавить предметы или наборы данных"
+  "gui.curios.locked": "Слот неактивен",
+  "gui.curios.locked.hint": "Его открывают некоторые надетые предметы или эффекты"
 }

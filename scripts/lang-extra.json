@@ -5,8 +5,8 @@
     "curios.open.button": "Curios",
     "curios.back.button": "Inventory",
     "gui.curios.extra": "Other slots",
-    "gui.curios.locked": "No slot of this type",
-    "gui.curios.locked.hint": "Items or data packs can add one"
+    "gui.curios.locked": "Slot inactive",
+    "gui.curios.locked.hint": "Some worn items or effects open it"
   },
   "ru_ru": {
     "gui.curios.toggle.cosmetics": "Переключить косметику",
@@ -18,8 +18,8 @@
     "curios.open.button": "Curios",
     "curios.back.button": "Инвентарь",
     "gui.curios.extra": "Другие слоты",
-    "gui.curios.locked": "Нет слота этого типа",
-    "gui.curios.locked.hint": "Его могут добавить предметы или наборы данных"
+    "gui.curios.locked": "Слот неактивен",
+    "gui.curios.locked.hint": "Его открывают некоторые надетые предметы или эффекты"
   },
   "uk_ua": {
     "curios.identifier.feet": "Ступні",
@@ -27,7 +27,7 @@
     "curios.open.button": "Curios",
     "curios.back.button": "Інвентар",
     "gui.curios.extra": "Інші слоти",
-    "gui.curios.locked": "Немає слота цього типу",
-    "gui.curios.locked.hint": "Його можуть додати предмети або набори даних"
+    "gui.curios.locked": "Слот неактивний",
+    "gui.curios.locked.hint": "Його відкривають деякі вдягнені предмети або ефекти"
   }
 }

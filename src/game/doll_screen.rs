@@ -160,7 +160,7 @@ fn tooltip(host: &dyn ClientHost, page: &Page, l: &Layout, mouse: [f32; 2]) -> V
     }
     lines.push((super::tooltip::slot_name(host, id), WHITE));
     if state == State::Locked {
-        lines.push((tr(host, "gui.curios.locked", "No slot of this type"), WHITE));
+        lines.push((tr(host, "gui.curios.locked", "Slot inactive"), WHITE));
         lines.push((
             tr(host, "gui.curios.locked.hint", "Items or data packs can add one"),
             GREY,

@@ -52,6 +52,6 @@
   "curios.open.button": "Curios",
   "curios.back.button": "Inventory",
   "gui.curios.extra": "Other slots",
-  "gui.curios.locked": "No slot of this type",
-  "gui.curios.locked.hint": "Items or data packs can add one"
+  "gui.curios.locked": "Slot inactive",
+  "gui.curios.locked.hint": "Some worn items or effects open it"
 }

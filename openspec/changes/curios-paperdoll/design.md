@@ -141,7 +141,7 @@ D2.
   place from the page it has, so that the client does not predict a move that the server undoes. It does so only for
   the container slots (`MenuContainer::Main`) of the local player's own menu (`context.player`): the hook also runs
   on the server, and a LAN host runs the server in the same process as its client.
-- The tooltip (open question 6): the slot name, "No slot of this type", and a grey hint line.
+- The tooltip (open question 6): the slot name, "Slot inactive", and a grey hint line "Some worn items or effects open it" (the owner, 2026-11-30: "No slot of this type" read wrong; players do not know data packs).
 - A slot that the player gets later (an item gives `+1 ring`) shows at the next open or page turn, as a slot count
   change does now.
 - A hidden place draws nothing: no frame, no icon.
