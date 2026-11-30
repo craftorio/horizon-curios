@@ -1,5 +1,6 @@
 mod doll_tests;
 mod drops_tests;
+mod frame_tests;
 mod inventory_tests;
 mod layout_tests;
 mod modifiers_tests;

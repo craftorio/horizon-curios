@@ -68,9 +68,11 @@ For mod authors:
 - [ ] The loot function `curios:set_curio_attributes`.
 - [ ] The advancement trigger `curios:equip_curio`.
 - [ ] Model helpers for renderers, on JEA's poses.
-- [ ] The layer turns the pose stack as vanilla's layer frame does (`setupRotations`: sleep, swim, death; the player
-      scale 15/16) before it calls the renderers. Now a worn item stays upright on a sleeping or swimming player
-      (found with Paper Curios, 2026-11-30).
+- [x] The layer turns the pose stack as vanilla's layer frame does (`setupRotations`: sleep, swim, fall flying,
+      death; the player scale 15/16) before it calls the renderers (`layer-frame`, 2026-11-30). Found with Paper
+      Curios: a worn item stayed upright on a sleeping or swimming player.
+- [ ] The swim amount, the fall flying time and the turn in flight: Horizon's render state has none of them, so the
+      items turn fully at once when a swim starts or stops (`craftorio-launcher/docs/horizon-fork.md`, put off).
 - [ ] Other Horizon mods cannot add to the tags `curios:<slot>` (Horizon: no files in another mod's namespace); they
       use a slot validator and slot files in their own namespace, as Paper Curios does. The "Slot:" tooltip line reads
       only the tags.
