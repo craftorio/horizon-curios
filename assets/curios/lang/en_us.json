@@ -53,5 +53,5 @@
   "curios.back.button": "Inventory",
   "gui.curios.extra": "Other slots",
   "gui.curios.locked": "Slot inactive",
-  "gui.curios.locked.hint": "Some worn items or effects open it"
+  "gui.curios.locked.hint": "The game has no items for this slot yet"
 }

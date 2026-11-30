@@ -53,5 +53,5 @@
   "curios.back.button": "Инвентарь",
   "gui.curios.extra": "Другие слоты",
   "gui.curios.locked": "Слот неактивен",
-  "gui.curios.locked.hint": "Его открывают некоторые надетые предметы или эффекты"
+  "gui.curios.locked.hint": "В игре пока нет вещей для этого слота"
 }

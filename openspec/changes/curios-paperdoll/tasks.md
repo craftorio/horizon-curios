@@ -89,5 +89,7 @@ into a script file. No Rust file longer than 400 lines.
       Done in a scratch home with Knockout, JEA, CUI and a test-only probe mod; screenshots in
       `../horizon-work/screenshots/29-curios-paperdoll/`. "A slot comes later" was checked with `/curios add ring`,
       not with an item that gives a slot.
+- [x] 5.3a The model stands on a black box with vanilla's inventory border (design.md D8), in both layouts. Screenshot:
+      `../horizon-work/screenshots/31-curios-black-model-box/`.
 - [ ] 5.4 Ship after the owner agrees, with `curios-core` (its task 10.3): the client and the server together. Check on
       the dev server with two players. Archive `curios-core` first, then this change.

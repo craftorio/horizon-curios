@@ -18,6 +18,10 @@ const LOCK: &str = "minecraft:gui/sprites/container/cartography_table/locked";
 const ARMOUR_ICONS: [&str; ARMOUR_SLOTS] = ["helmet", "chestplate", "leggings", "boots"];
 /// The colour of vanilla's container labels.
 const LABEL: u32 = 0xFF40_4040;
+/// The model box: black inside, with the slot border of vanilla's inventory (dark top and left, white bottom and right).
+const BOX_DARK: u32 = 0xFF37_3737;
+const BOX_LIGHT: u32 = 0xFFFF_FFFF;
+const BOX_FILL: u32 = 0xFF00_0000;
 /// The dark fill over a locked place.
 const DIM: u32 = 0x8000_0000;
 
@@ -76,9 +80,18 @@ pub fn background(host: &dyn ClientHost, draw: &mut dyn DrawContext, view: &Scre
     }
     if let Some(player) = host.local_player() {
         let rect = [o[0] + MODEL[0], o[1] + MODEL[1], o[0] + MODEL[2], o[1] + MODEL[3]];
+        model_box(draw, [rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]]);
         let view = GuiEntityView::new(rect, MODEL_SCALE, 0.0625, GuiEntityLook::At(view.mouse));
         let _ = draw.entity(&GuiEntity::existing(player.entity()), view);
     }
+}
+
+/// The black box behind the model; `r` is (x, y, width, height), the border is inside it.
+fn model_box(draw: &mut dyn DrawContext, r: [f32; 4]) {
+    let [x, y, w, h] = r;
+    draw.fill([x, y, w, h], BOX_DARK);
+    draw.fill([x + 1.0, y + 1.0, w - 1.0, h - 1.0], BOX_LIGHT);
+    draw.fill([x + 1.0, y + 1.0, w - 2.0, h - 2.0], BOX_FILL);
 }
 
 /// `screen_render_post`: the render switches, the page buttons, the button back and our tooltips.
@@ -162,7 +175,11 @@ fn tooltip(host: &dyn ClientHost, page: &Page, l: &Layout, mouse: [f32; 2]) -> V
     if state == State::Locked {
         lines.push((tr(host, "gui.curios.locked", "Slot inactive"), WHITE));
         lines.push((
-            tr(host, "gui.curios.locked.hint", "Items or data packs can add one"),
+            tr(
+                host,
+                "gui.curios.locked.hint",
+                "The game has no items for this slot yet",
+            ),
             GREY,
         ));
     } else if !active {

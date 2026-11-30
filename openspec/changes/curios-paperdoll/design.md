@@ -141,7 +141,7 @@ D2.
   place from the page it has, so that the client does not predict a move that the server undoes. It does so only for
   the container slots (`MenuContainer::Main`) of the local player's own menu (`context.player`): the hook also runs
   on the server, and a LAN host runs the server in the same process as its client.
-- The tooltip (open question 6): the slot name, "Slot inactive", and a grey hint line "Some worn items or effects open it" (the owner, 2026-11-30: "No slot of this type" read wrong; players do not know data packs).
+- The tooltip (open question 6): the slot name, "Slot inactive", and a grey hint line "The game has no items for this slot yet" (the owner, 2026-11-30: "No slot of this type" read wrong; players do not know data packs. A place is locked because the game has no items for that slot type yet, not because nothing is worn).
 - A slot that the player gets later (an item gives `+1 ring`) shows at the next open or page turn, as a slot count
   change does now.
 - A hidden place draws nothing: no frame, no icon.
@@ -184,13 +184,18 @@ end above the strip's slot frames and line up with the last strip column.
 - right curio column at `x = 152`, rows 0 to 4;
 - the doll part ends at `y = 118`.
 
+**The button back** (the owner, 2026-11-30): 10 × 10 at `(52, 10)` of the doll window, 2 pixels inside the top left
+corner of the model box, in both layouts. This is where vanilla's inventory has its Curios button (`(28, 10)` in a
+window whose preview box starts at `(26, 8)`), so the button does not jump when the player switches screens. It
+was at the right end of the "Inventory" label row.
+
 **The extra strip** (only when the extra list is not empty, open question 3), 34 high: the label "Other slots" at
 `(8, 121)`; when there are 2 or more pages, the page buttons (11 × 12, the original's sprites) at `(146, 118)` and
 `(157, 118)` and the page text as their tooltip, as now; 9 slots at `y = 132`, `x = 8 + 18 × i`.
 
 **The inventory part** (96 high, the player part of `generic_54` as now, `src/game/screen.rs:113-114`): its top is
 `t = 118` without the strip, `152` with it; the label "Inventory" at `(8, t + 3)`; the first slot at `(8, t + 15)`;
-the hotbar 58 lower; the button back at `(159, t + 2)` (as now, `src/layout.rs:149-151`).
+the hotbar 58 lower.
 
 | Layout | Without the strip | With the strip |
 |---|---|---|
@@ -199,7 +204,7 @@ the hotbar 58 lower; the button back at `(159, t + 2)` (as now, `src/layout.rs:1
 
 **The side layout** (the owner's decision, 2026-11-30): the doll part and the strip as above, in a window of their own
 (with a 6 pixel bottom edge); the inventory window (176 × 103, as now in `curios-core`) 4 pixels to the right, with
-its label and the button back.
+its label.
 
 **The choice** (as Iron Chests): `render_gui_post` keeps the window's GUI size (`DrawContext::size`). `menu_screen`
 takes the tall layout when its height fits the window's GUI height, else the side layout. With no size known yet (no
@@ -243,6 +248,11 @@ the tooltips that the engine draws later. The render layer of `curios-core` draw
   no curio and no armour (the slots still work).
 - Checked in game with that commit: the model shows the armour and a worn curio; the vanilla inventory preview and
   the third-person view did not change (`../horizon-work/screenshots/30-gui-model-armour/`).
+
+**The black box (the owner, 2026-11-30):** the model stands on a black box with vanilla's inventory border (dark
+`0xFF373737` top and left, white bottom and right, 1 pixel, inside the model box), drawn by `model_box` in
+`src/game/doll_screen.rs` just before the model, in both layouts. The box and the scale are the same (`[50, 8] –
+[148, 116]`, scale 45); the player's head and feet stay inside it (screenshot 31).
 
 ### D9. Later: cosmetic slots (`curios-more`)
 

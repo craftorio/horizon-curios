@@ -108,11 +108,11 @@ impl Layout {
         [x + 8.0, y + 3.0]
     }
 
-    /// The Curios button of this screen, which goes back to the inventory, 10 × 10: at the right end of the
-    /// inventory's label row.
+    /// The Curios button of this screen, which goes back to the inventory, 10 × 10: 2 pixels inside the top left
+    /// corner of the model box, where vanilla's inventory has it (`INVENTORY_BUTTON` is 2 pixels inside the corner
+    /// of vanilla's preview box), so the button does not jump when the screens switch. Same in both layouts.
     pub fn back_button(&self) -> [f32; 4] {
-        let [x, y] = self.inventory_part();
-        [x + 159.0, y + 2.0, 10.0, 10.0]
+        [MODEL[0] + 2.0, MODEL[1] + 2.0, 10.0, 10.0]
     }
 
     /// Armour slot `k` (0 head to 3 feet).

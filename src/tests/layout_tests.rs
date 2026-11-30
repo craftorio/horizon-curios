@@ -113,9 +113,16 @@ fn the_inventory_part_and_the_buttons() {
     assert_eq!(side.inventory(), [188.0, 22.0]);
     for l in [tall, side] {
         let back = l.back_button();
-        let [ix, iy] = l.inventory();
-        assert!(back[1] + back[3] < iy - 1.0, "above the frame of the first row");
-        assert!(back[0] + back[2] <= ix + 8.0 * PITCH + 17.0, "inside the last column");
+        let [ix, _] = l.inventory();
+        assert_eq!(
+            back,
+            [MODEL[0] + 2.0, MODEL[1] + 2.0, 10.0, 10.0],
+            "in the model box's corner"
+        );
+        assert!(
+            l.inventory()[0] == ix && back[0] + back[2] < MODEL[2],
+            "inside the model box"
+        );
         for b in l.page_buttons() {
             assert!(b[1] + b[3] < l.strip_slot(0)[1] - 1.0, "above the strip");
             assert!(b[0] > l.strip_label()[0] + 60.0, "clear of the label");

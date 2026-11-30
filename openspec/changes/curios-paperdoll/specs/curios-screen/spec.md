@@ -69,7 +69,7 @@ player has no slot of it, in en, ru and uk. A doll place whose slot type is not 
 #### Scenario: The tooltip of a locked place
 
 - **WHEN** a player with no `feet` slot points at the feet place, in Russian
-- **THEN** the tooltip says the slot name, "Слот неактивен" and the hint line
+- **THEN** the tooltip says the slot name, "Слот неактивен" and the hint line "В игре пока нет вещей для этого слота" (the game has no items for this slot type yet)
 
 #### Scenario: A slot comes later
 
