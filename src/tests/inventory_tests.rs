@@ -116,3 +116,20 @@ fn the_nbt_form_goes_there_and_back() {
     expected.get_mut("ring").unwrap().transient.clear();
     assert_eq!(back, expected, "all but the transient modifiers");
 }
+
+#[test]
+fn all_stacks_has_every_stack_also_cosmetic_and_past_the_base_count() {
+    let ring = slot("ring", 160, 2);
+    let mut inv = Inventory::default();
+    inv.configure(&[&ring]);
+    let h = inv.get_mut("ring").expect("ring");
+    h.resize(22);
+    h.stacks[0] = Some(item("a"));
+    h.stacks[20] = Some(item("b"));
+    h.cosmetics[21] = Some(item("c"));
+    let all = inv.all_stacks();
+    assert_eq!(all.len(), 3);
+    for id in ["a", "b", "c"] {
+        assert!(all.contains(&item(id)), "{id}");
+    }
+}

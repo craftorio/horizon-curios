@@ -225,6 +225,11 @@ arguments of the original (a slot type argument with suggestions, a player, an a
 `add` and `remove` keep one permanent modifier `curios:command`, as the original. The messages use the original's
 lang keys.
 
+`reset` differs from the original on purpose (the owner, 2026-11-30). The original deletes the items in the slots
+(`CurioInventory.reset`). Here `reset` reads all stacks first (normal and cosmetic, all pages, also past the base
+count), resets the slots, and gives the stacks to the player with `store::give_back` (inventory, else the ground).
+Reason: an operator command must not silently delete a player's items.
+
 ### D10. Drawing on the player
 
 - A renderer registry: a mod registers a `CurioRenderer` for an item id. The layer `LayerTarget::Player(Wide)` and

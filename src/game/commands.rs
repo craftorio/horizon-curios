@@ -74,8 +74,12 @@ pub fn run(host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flo
         }
         (Some(word @ ("clear" | "drop")), Some(p)) => empty(host, p, slot.as_deref(), word == "drop"),
         (Some("reset"), Some(p)) => {
+            // The items go back to the player (the original deletes them): an operator command must not
+            // silently destroy a player's items.
+            let stacks = store::read(host, p.uuid()).all_stacks();
             store::write(host, p.uuid(), Default::default());
             events::fit(host, p.uuid());
+            store::give_back(host, p.uuid(), stacks);
             let who = name(host, p);
             feedback(host, "commands.curios.reset.success", vec![who]);
         }

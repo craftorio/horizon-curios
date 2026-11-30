@@ -240,6 +240,11 @@ impl Inventory {
         Some(h.update_size())
     }
 
+    /// A copy of every stack, normal and cosmetic, in all slots (also those past the base count).
+    pub fn all_stacks(&self) -> Vec<Compound> {
+        self.stacks().map(|(_, _, _, c)| c.clone()).collect()
+    }
+
     /// Each stack with its slot type, index and cosmetic flag.
     pub fn stacks(&self) -> impl Iterator<Item = (&Handler, usize, bool, &Compound)> {
         self.handlers.iter().flat_map(|h| {

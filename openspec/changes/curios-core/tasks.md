@@ -106,6 +106,9 @@ craftorio-launcher's `scripts/horizon-native-client.sh` with `../horizon-ui` and
 
 - [x] 8.1 `/curios list | set | add | remove | replace | clear | drop | reset` with the slot type argument. Check each
       in game as an operator, and that a player who is not an operator cannot run them.
+- [x] 8.2 `/curios reset` gives the items in the slots back (inventory, else the ground) instead of deleting them
+      (owner, 2026-11-30). Unit test of `Inventory::all_stacks`. Check in game: `/curios add ring 20`, a nugget on
+      page 1 and one on page 2, `/curios reset` gives both back; with a full inventory they fall on the ground.
 
 ## 9. Drawing and the API
 

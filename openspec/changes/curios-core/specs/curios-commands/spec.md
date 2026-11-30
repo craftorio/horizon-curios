@@ -16,3 +16,10 @@ The mod SHALL have the command `/curios` for operators (permission level 2) with
 
 - **WHEN** a player who is not an operator runs `/curios list`
 - **THEN** the command is refused
+
+#### Scenario: Reset gives the items back
+
+- **WHEN** an operator runs `/curios reset Steve`, and Steve has items in ring slots on page 1, on page 2 and past the
+  base slot count (also cosmetic ones)
+- **THEN** all these items go into Steve's inventory, or on the ground when it is full; the permanent
+  `curios:command` modifiers go and the slot counts are the base counts; no item is deleted
