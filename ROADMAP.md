@@ -23,6 +23,15 @@ them: tick a feature here when its change ships.
 - [x] The Rust API for other native mods: curio items, validators, renderers, find and change slots; a guide.
 - [x] Languages: en, ru, uk.
 
+## In work (`curios-paperdoll`)
+
+- [x] The Curios screen as a paperdoll (the owner, 2026-11-30): the player model in the middle, the real armour slots
+      beside it, a fixed place for each slot type around it, locked places for the slot types the player has no slot
+      of, an extra strip with pages for the other slots, the inventory and the hotbar under it, or beside it in a small
+      window. Done and checked in a scratch home; it ships with `curios-core`.
+- [ ] The armour on the screen's player model: Horizon draws this model without its armour (put off,
+      `craftorio-launcher/docs/horizon-fork.md`).
+
 ## Needs a Horizon change (agreed by the owner, 2026-11-29)
 
 These are in `craftorio-launcher/docs/horizon-fork.md`, "Needed, put off".
@@ -48,7 +57,8 @@ For players:
 - [ ] Curio slots on armour stands and mobs: their drops and drawing.
 - [ ] Worn items in first person, on the arm.
 - [ ] The 16 other languages of the original.
-- [ ] Settings: the place of the inventory button, the slot config strings, columns and slots on one page.
+- [ ] Settings: the place of the inventory button, the slot config strings, columns and slots on one page (the
+      last two are planned again for the paperdoll screen).
 
 For mod authors:
 

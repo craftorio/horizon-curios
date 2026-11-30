@@ -3,13 +3,13 @@
 //! - `curios:slot` (`ItemPlace::Mod`): one slot. Its key holds the player's number, the slot type's place in the
 //!   inventory, the index and the cosmetic flag. Other mods read and write slots through it.
 //! - `curios:panel`: the carrier of the Curios screen (design D5, spike 1.1). It always holds one `curios:panel`
-//!   stack, and the `ITEM_ITEMS` handler of that item is a page of the player's visible slots. The menu backs its
-//!   slots with `MenuSlotPlace::ModItem` over it, so clicks and shift-clicks go through `PageSlots`.
+//!   stack, and the `ITEM_ITEMS` handler of that item is the doll places and a strip page of the player's slots
+//!   (`crate::doll`). The menu backs its curio slots with `MenuSlotPlace::ModItem` over it, so clicks and
+//!   shift-clicks go through `DollSlots`.
 
 use super::{events, rules, store};
 use crate::api::SlotContext;
-use crate::inventory::Inventory;
-use crate::layout::PAGE_SLOTS;
+use crate::doll::{self, CARRIER_SLOTS, DOLL_FIRST};
 use mod_api::{
     ITEM_ITEMS, Identifier, ItemPlace, ItemResource, ItemStack, PlaceProvider, Registrar, ResourceHandler, ServerHost,
     Transaction,
@@ -33,28 +33,9 @@ fn from_slot_key(key: u64) -> (u32, usize, usize, bool) {
     )
 }
 
-/// The key of a page of the panel.
+/// The key of the panel with strip page `page`.
 pub fn panel_key(number: u32, page: usize) -> u64 {
     (u64::from(number) << 16) | (page as u64 & 0xFFFF)
-}
-
-/// The visible slots of an inventory, in the screen's order: (slot type, index).
-pub fn visible(inventory: &Inventory) -> Vec<(String, usize)> {
-    inventory
-        .handlers
-        .iter()
-        .filter(|h| h.visible)
-        .flat_map(|h| (0..h.size()).map(move |i| (h.id.clone(), i)))
-        .collect()
-}
-
-/// The slots of page `page`.
-pub fn page_slots(inventory: &Inventory, page: usize) -> Vec<(String, usize)> {
-    visible(inventory)
-        .into_iter()
-        .skip(page * PAGE_SLOTS)
-        .take(PAGE_SLOTS)
-        .collect()
 }
 
 fn creative(host: &dyn ServerHost, player: u128) -> bool {
@@ -167,16 +148,17 @@ impl PlaceProvider for Panel {
     }
 }
 
-/// A page of a player's visible slots, as one container.
-struct PageSlots {
+/// The doll places and strip page `page` of a player, as one container: index `i` is container slot
+/// `DOLL_FIRST + i` of the menu. A locked or hidden place and a strip place past the player's slots take nothing.
+struct DollSlots {
     player: u128,
     page: usize,
 }
 
-impl PageSlots {
+impl DollSlots {
     fn context(&self, host: &mut dyn ServerHost, index: usize) -> Option<SlotContext> {
         let inventory = store::read(host, self.player);
-        let (slot, index) = page_slots(&inventory, self.page).into_iter().nth(index)?;
+        let (slot, index) = doll::slot_at(&inventory, self.page, DOLL_FIRST + index)?;
         Some(SlotContext {
             player: self.player,
             slot,
@@ -186,10 +168,10 @@ impl PageSlots {
     }
 }
 
-impl ResourceHandler<ItemResource> for PageSlots {
-    /// Always a whole page: the menu backs all its curio slots, and a slot past the player's slots takes nothing.
+impl ResourceHandler<ItemResource> for DollSlots {
+    /// Always all places: the menu backs all its curio slots, and a place with no slot behind it takes nothing.
     fn size(&self, _host: &mut dyn ServerHost) -> usize {
-        PAGE_SLOTS
+        CARRIER_SLOTS
     }
     fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
         let c = self.context(host, index)?;
@@ -227,7 +209,7 @@ pub fn register(r: &mut dyn Registrar) {
         }
         let player = store::player_of((*key >> 16) as u32)?;
         let page = (*key & 0xFFFF) as usize;
-        Some(Box::new(PageSlots { player, page }) as Box<dyn ResourceHandler<ItemResource>>)
+        Some(Box::new(DollSlots { player, page }) as Box<dyn ResourceHandler<ItemResource>>)
     });
 }
 

@@ -50,5 +50,8 @@
   "curios.identifier.feet": "Ступні",
   "curios.modifiers.feet": "Коли на ногах:",
   "curios.open.button": "Curios",
-  "curios.back.button": "Інвентар"
+  "curios.back.button": "Інвентар",
+  "gui.curios.extra": "Інші слоти",
+  "gui.curios.locked": "Немає слота цього типу",
+  "gui.curios.locked.hint": "Його можуть додати предмети або набори даних"
 }

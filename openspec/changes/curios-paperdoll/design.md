@@ -134,9 +134,13 @@ D2.
 ### D4. Locked places
 
 - Drawn: the frame, the slot type's icon, a dark fill over it (`0x80_000000`), and a lock sprite at the bottom right
-  (open question 5).
+  (open question 5). The lock is vanilla's: 26.3 has the cartography table's small lock
+  (`minecraft:gui/sprites/container/cartography_table/locked`, 10 × 14). We draw it at half size, 5 × 7 at the slot's
+  `x + 11, y + 9`, so the mod adds no asset and `NOTICE.md` gets no row.
 - No item goes in: the server's handler refuses (D2). The client's `menu_slot_rules` also refuses a locked or hidden
-  place from the page it has, so that the client does not predict a move that the server undoes.
+  place from the page it has, so that the client does not predict a move that the server undoes. It does so only for
+  the container slots (`MenuContainer::Main`) of the local player's own menu (`context.player`): the hook also runs
+  on the server, and a LAN host runs the server in the same process as its client.
 - The tooltip (open question 6): the slot name, "No slot of this type", and a grey hint line.
 - A slot that the player gets later (an item gives `+1 ring`) shows at the next open or page turn, as a slot count
   change does now.
@@ -165,20 +169,24 @@ engine's rule), as from a curio slot now.
 ### D6. The layout: tall and side
 
 All numbers are GUI pixels from the window's top left. "Slot" means the top left of the item (the frame is 1 pixel
-around it). The numbers are a sketch; task 3.3 tunes them with screenshots.
+around it). The numbers are the final ones, tuned in game with screenshots (task 3.3, 2026-11-30). The changes from
+the first sketch: the armour column moved from `x = 28` to `x = 30`, because the render switches of the left column
+(`x + 12` to `x + 20`) covered the armour frames; the model box starts at `x = 50`; the model scale is 45 (50 made the
+player about 96 pixels high, close to the box); the page buttons moved to `(146, 118)` and `(157, 118)`, so that they
+end above the strip's slot frames and line up with the last strip column.
 
 **The doll part** (176 wide, the width of the inventory window):
 
 - left curio column at `x = 8`, rows at `y = 8 + 18 × row` (rows 0 to 5);
-- armour column at `x = 28`, rows 0 to 3 (head at the top);
-- the model in the box `[48, 8] – [148, 116]`, looking at the mouse, at a scale that makes the player about 90
-  pixels high (vanilla's 30 in a 49 × 70 box makes about 60);
+- armour column at `x = 30`, rows 0 to 3 (head at the top);
+- the model in the box `[50, 8] – [148, 116]`, looking at the mouse, at scale 45: the player is about 85 pixels high
+  (vanilla's 30 in a 49 × 70 box makes about 60);
 - right curio column at `x = 152`, rows 0 to 4;
 - the doll part ends at `y = 118`.
 
 **The extra strip** (only when the extra list is not empty, open question 3), 34 high: the label "Other slots" at
-`(8, 121)`; when there are 2 or more pages, the page buttons (11 × 12, the original's sprites) at `(140, 119)` and
-`(151, 119)` and the page text as their tooltip, as now; 9 slots at `y = 132`, `x = 8 + 18 × i`.
+`(8, 121)`; when there are 2 or more pages, the page buttons (11 × 12, the original's sprites) at `(146, 118)` and
+`(157, 118)` and the page text as their tooltip, as now; 9 slots at `y = 132`, `x = 8 + 18 × i`.
 
 **The inventory part** (96 high, the player part of `generic_54` as now, `src/game/screen.rs:113-114`): its top is
 `t = 118` without the strip, `152` with it; the label "Inventory" at `(8, t + 3)`; the first slot at `(8, t + 15)`;
@@ -215,9 +223,24 @@ from `generic_54` as now. The original's `inventory.png` column panel is no long
 ### D8. The model
 
 `draw.entity(&GuiEntity::existing(local_player.entity()), GuiEntityView::new(box, scale, 0.0625,
-GuiEntityLook::At(mouse)))`, in `screen_render_post`, as before `24a18fa`. The render layer of `curios-core` draws the
-worn curios on it. Task 3.4 checks that the layer runs for this drawing; if it does not, the model shows only the
-armour, and we write that down (no Horizon change in this change).
+GuiEntityLook::At(mouse)))`, as before `24a18fa`, but in `screen_render_background`: the model is behind the items and
+the tooltips that the engine draws later. The render layer of `curios-core` draws the worn curios on it.
+
+**What the game showed (task 3.4, 2026-11-30), and the closest fix:**
+
+- **The worn curios: a mod-side fix.** At first the model showed no curio. Horizon draws this model from its
+  `player_model`, a model made with entity id 0 (`horizon-client/src/game/interface/perspective.rs:519-524`), and the
+  mods' layers get that id (`render_id`, `horizon-client/src/game/modding/native_mob_draw.rs:85-90`). The client cache
+  of `curios-core` keys the players by their real entity id, so the layer found nothing. Now the client cache also
+  keeps the local player's worn curios under id 0 when a layer asks for it (`SCREEN_MODEL`, `src/game/client.rs`).
+  Checked: a curio with a test renderer shows on the model, and its render switch hides it (screenshots 21 to 23).
+- **The armour: not on the model; no fix in the mod.** `GuiEntity::existing` of the local player draws the model
+  without its armour. `gui_entity_geometry_at` takes the armour from `mob_armor_layers(mob)`, the equipment of the
+  model itself (`horizon-client/src/game/interface/gui_entity.rs:266`), which is empty for `player_model`. Vanilla's
+  own inventory preview takes it from `player_armor_layers()` (`interface/perspective.rs:1009-1060`), so it shows
+  the helmet (screenshot 15). The armour slots of the doll work; only the picture lacks the armour. This is a put-off
+  Horizon change (`craftorio-launcher/docs/horizon-fork.md`): the GUI entity of the local player should take its
+  armour as the preview does. No Horizon change in this change, as planned.
 
 ### D9. Later: cosmetic slots (`curios-more`)
 
@@ -235,8 +258,13 @@ has `cosmetic` (`src/game/places.rs:180-185`). `curios-more` plans this, and its
   `src/tests/layout_tests.rs`.
 - `src/game/places.rs`: `DollSlots` in place of `PageSlots`; `page_slots` goes.
 - `src/game/menu.rs`: the backing of D1, the page of D3, page turns of the strip, `Render` by container slot.
-- `src/game/screen.rs`: the drawing of D4, D6 to D8, the tooltips, the clicks; `menu_slot_rules` for locked places
-  and the unused slots. If it gets near 400 lines, the drawing of the doll moves into `src/game/doll_screen.rs`.
+- `src/game/screen.rs`: the open page and its layout, the window's GUI size (`render_gui_post`), `menu_screen`,
+  `menu_slot_rules` for locked places and the unused slots, the clicks on our buttons.
+- `src/game/doll_screen.rs`: the drawing of D4, D6 to D8 and the tooltips.
+- `src/game/client.rs`: the curios of the screen's model (D8).
+- The mod uses CUI's `draw::panel` and `draw::slot`: `craftorio_ui` is a Cargo dependency (as in Iron Chests) and a
+  `[dependencies]` line of `horizon-mod.toml` (`craftorio_ui = "^0.1"`); without that line the native build does not
+  give the mod the crate. The server's mod list has CUI already (Iron Chests and Knockout need it).
 
 ## Horizon
 
@@ -249,6 +277,18 @@ No Horizon change is needed for this change.
 | Off hand | It drew as a grey square | Left out (the owner's decision) |
 | Crafting grid | A mod menu cannot show it | Left out |
 | Shift-click into another strip page | The engine routes only into the open page | Stays the open item of `curios-core` (task 4.4); no new entry |
+| The curios on the screen's model | The layers get entity id 0 for the local player's model | The client cache keeps the local player's curios under id 0 too (D8) |
+| The armour on the screen's model | `GuiEntity::existing` of the local player draws no armour | None in the mod; put off, in `horizon-fork.md` (D8) |
+
+## Other results in game (2026-11-30)
+
+- **Shift-click of a stack.** The engine moves the whole stack in one shift-click: a stack of 2 carved pumpkins
+  tagged `#curios:head` puts one on the head armour and one into the `head` place in one click. The order is the order
+  of D5.
+- **The slot type of another mod** has an id with no namespace, as in the original: `data/example/curios/slots/
+  wing.json` makes the slot type `wing`. The spec scenario now says so (it said `example:wing`).
+- **The test probe.** The probe mod of `curios-core` drew its gold nugget 2.3 blocks over the head, outside the model
+  box. For these checks a copy of it (outside git, `../horizon-work/paperdoll-probe`) draws it beside the body.
 
 ## Risks
 

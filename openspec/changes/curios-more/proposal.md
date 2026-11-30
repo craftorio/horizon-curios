@@ -10,7 +10,9 @@ shipped and we start this change.
 ## What changes
 
 - **Cosmetic slots.** The cosmetic switch on the screen (20 × 17, the original's sprites), the cosmetic panel, the
-  cosmetic overlay, and drawing the cosmetic item in place of the worn one.
+  cosmetic overlay, and drawing the cosmetic item in place of the worn one. The change `curios-paperdoll` (2026-11-30)
+  made the screen a paperdoll: the cosmetic panel and the settings `menu.minimumColumns` and `menu.maxSlotsPerPage`
+  must be planned again for it when this change starts (its design.md, D9).
 - **The slot config.** The original's `slots` setting with its strings (`id=…;size=…;operation=…;order=…;
   use_native_gui=…;add_cosmetic=…;icon=…;drop_rule=…;toggle_render=…`), applied after the data files as `replace`.
 - **Client settings.** `enableButton`, `buttonXOffset`, `buttonYOffset`, `creativeButtonXOffset`,

@@ -2,10 +2,12 @@
 //! A port of the Java mod Curios API (LGPL-3.0-or-later; this port is GPL-3.0-only).
 //!
 //! Without the game, and tested in `tests`: `preset` (the slot types that Curios ships), `slot` (the data files),
-//! `inventory` (the slots of an entity and their saved form), `layout` (the screen), `drops` (the death rules). `game` is the hooks' way to
+//! `inventory` (the slots of an entity and their saved form), `doll` (the places of the screen and what the
+//! client gets), `layout` (the screen), `drops` (the death rules). `game` is the hooks' way to
 //! them, `api` the functions for other mods. `src/lib.rs`: the hooks only.
 
 pub mod api;
+pub mod doll;
 pub mod drops;
 pub mod game;
 pub mod inventory;
@@ -16,14 +18,14 @@ pub mod slot;
 mod tests;
 pub mod valid;
 
-use game::{clicks, client, data, death, events, menu, screen, tooltip};
+use game::{clicks, client, data, death, doll_screen, events, menu, screen, tooltip};
 use mod_api::{
     AddServerReloadListenersEvent, ClientHost, ComponentTypesEvent, Config, ConfigKind, ConfigLoadingEvent,
     ConfigReloadingEvent, Flow, Hooks, Host, HostSide, ItemTooltipEvent, LivingDropsEvent, MenuClickedEvent,
     MenuClosedEvent, PlayerLoggedOutEvent, PlayerRespawnedEvent, PlayerTickPostEvent, RegisterCommandsEvent,
-    RegisterConfigsEvent, RegisterEntityLayersEvent, Registrar, RegistrationContext, RightClickItemEvent,
-    RunModCommandEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderBackgroundEvent,
-    ScreenRenderPostEvent, ServerHost, ServerTickEvent,
+    RegisterConfigsEvent, RegisterEntityLayersEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
+    RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
+    ScreenRenderBackgroundEvent, ScreenRenderPostEvent, ServerHost, ServerTickEvent,
 };
 
 #[derive(Default)]
@@ -112,12 +114,17 @@ impl Hooks for Mod {
     }
 
     fn screen_render_background(&self, host: &dyn ClientHost, event: &mut ScreenRenderBackgroundEvent<'_>) {
-        screen::background(host, event.draw, event.screen);
+        doll_screen::background(host, event.draw, event.screen);
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
-        screen::foreground(host, event.draw, event.screen);
+        doll_screen::foreground(host, event.draw, event.screen);
         client::draw_button(event.draw, event.screen);
+    }
+
+    /// The window's GUI size, for the layout of the Curios screen.
+    fn render_gui_post(&self, _host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
+        screen::note_gui(event.draw.size());
     }
 
     fn screen_mouse_button_pressed_pre(

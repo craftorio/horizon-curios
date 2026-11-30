@@ -16,6 +16,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 pub const KEY: &str = "open";
+/// The entity id that the render layers get for the local player's model in a screen (`DrawContext::entity` with
+/// `GuiEntity::existing`): Horizon draws its `player_model`, a model made with id 0, not the player's entity id.
+const SCREEN_MODEL: u32 = 0;
 
 #[derive(Default)]
 struct Cache {
@@ -134,6 +137,10 @@ pub fn tick(host: &mut dyn ClientHost) {
                 }
             }
         }
+    }
+    // the model of the Curios screen: the local player's curios
+    if seen.contains(&SCREEN_MODEL) {
+        players.insert(SCREEN_MODEL, worn(view, local.uuid(), &own));
     }
     with(|c| {
         c.own = own;

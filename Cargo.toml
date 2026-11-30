@@ -12,6 +12,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The mod API of the craftorio/horizon checkout beside this one, the one the shipped game is built from.
 horizon-mod-api = { path = "../horizon/crates/horizon-mod-api" }
+# CUI (craftorio/horizon-ui, the checkout beside this one): the vanilla panel and slot frames of the Curios screen.
+craftorio_ui = { package = "craftorio-ui", path = "../horizon-ui" }
 
 # A mod is its own project, not a member of any workspace.
 [workspace]

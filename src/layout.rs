@@ -1,165 +1,174 @@
-//! The Curios screen (`CuriosMenu`, `CuriosScreen`): the curio panel on the left, then the player's inventory and
-//! hotbar (the owner's decision, 2026-11-29: no armour, off hand, player model or crafting grid). All places are GUI
-//! pixels from the screen's top left, which is the panel's left edge. No engine types.
+//! The places of the Curios screen (the change `curios-paperdoll`, design D6), in GUI pixels from the screen's top
+//! left. Two layouts: tall (the inventory under the doll) and side (the inventory to the right of the doll), chosen
+//! by the window's GUI height. "Slot" is the top left of the item; its frame is 1 pixel around it. No engine types.
 
-use serde::{Deserialize, Serialize};
+use crate::doll::{ARMOUR_SLOTS, Column, DOLL_FIRST, MENU_SLOTS, PLACES, STRIP_FIRST, STRIP_SLOTS};
 
-/// Curio slots on one page (the original's `maxSlotsPerPage`).
-pub const PAGE_SLOTS: usize = 48;
-/// The container slots of the menu type: a page of curio slots, then unused slots up to a multiple of 9. The engine
-/// checks the slots of a mod menu with the rules of a chest of `count / 9` rows; with 53 slots it refused every
-/// hotbar slot but the first. 54 is the smallest multiple of 9 that holds the original's page of 48.
-pub const MENU_SLOTS: usize = 54;
-/// The first curio slot in the menu. The curio slots come first, so that a shift-click from the inventory tries
-/// them.
-pub const CURIOS: usize = 0;
-/// The first unused slot (`PAGE_SLOTS..MENU_SLOTS`). Nothing backs these slots, no stack may go in, and they are far
-/// outside the window.
-pub const UNUSED_FROM: usize = PAGE_SLOTS;
-/// The original's `minimumColumns`.
-pub const MIN_COLUMNS: usize = 1;
-/// Where an unused slot goes: far outside the window.
+/// The slot pitch.
+pub const PITCH: f32 = 18.0;
+/// The width of the doll window and of the inventory window (vanilla's).
+pub const WIDTH: f32 = 176.0;
+/// The doll part: from the top to the end of the model box.
+pub const DOLL_HEIGHT: f32 = 118.0;
+/// The extra strip under the doll: its label, the page buttons and one row of slots.
+pub const STRIP_HEIGHT: f32 = 34.0;
+/// The player part of vanilla's chest window (`generic_54`, from v = 126): the label, 3 rows and the hotbar.
+pub const INVENTORY_PART: f32 = 96.0;
+/// The top edge of vanilla's chest window, over the inventory part in the side layout.
+pub const TOP_EDGE: f32 = 7.0;
+/// The bottom edge of the doll window in the side layout.
+pub const BOTTOM_EDGE: f32 = 6.0;
+/// The room between the two windows of the side layout.
+pub const GAP: f32 = 4.0;
+/// Where an unused or hidden slot goes: far outside the window.
 pub const UNUSED: [f32; 2] = [-10000.0, -10000.0];
-/// The inventory window: the player's part of vanilla's chest window (`generic_54`), with a 7 pixel top edge.
-pub const INVENTORY_SIZE: [f32; 2] = [176.0, 103.0];
-/// The first slot of the player's inventory in the inventory window (the hotbar is 58 lower).
-pub const INVENTORY_FIRST: [f32; 2] = [8.0, 22.0];
-/// The label "Inventory" in the inventory window.
-pub const INVENTORY_LABEL: [f32; 2] = [8.0, 10.0];
+/// The column of the body places, of the armour, and of the jewellery places.
+const LEFT_X: f32 = 8.0;
+const ARMOUR_X: f32 = 30.0;
+const RIGHT_X: f32 = 152.0;
+/// The model's box (x0, y0, x1, y1).
+pub const MODEL: [f32; 4] = [50.0, 8.0, 148.0, 116.0];
+/// GUI pixels per block of the model: the player is about 85 pixels high (vanilla's 30 makes about 60).
+pub const MODEL_SCALE: f32 = 45.0;
 
-/// One curio slot of the page, as the server tells the client in the menu's extra data.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct PageSlot {
-    /// The slot type.
-    pub id: String,
-    pub index: usize,
-    /// The icon of an empty slot, a texture path (`curios:slot/empty_ring_slot`).
-    pub icon: String,
-    /// Whether the slot type has a render switch.
-    pub toggle: bool,
-    /// Whether the item of the slot is drawn on the player.
-    pub render: bool,
-    pub active: bool,
+/// The two layouts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Tall,
+    Side,
 }
 
-/// What the client needs to draw the screen: the page and its slots.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Page {
-    pub page: usize,
-    pub pages: usize,
-    pub slots: Vec<PageSlot>,
-}
-
-/// The columns of a page of `n` slots: `clamp(ceil(n / 8), min(n, MIN_COLUMNS), 8)`.
-pub fn columns(n: usize) -> usize {
-    n.div_ceil(8).clamp(n.min(MIN_COLUMNS), 8)
-}
-
-/// The number of pages for `visible` slots (at least 1).
-pub fn pages(visible: usize) -> usize {
-    visible.div_ceil(PAGE_SLOTS).max(1)
-}
-
-/// The places of a page with `n` slots.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// The places of a screen: the kind, whether the extra strip shows, whether it has page buttons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Layout {
-    pub n: usize,
-    pub columns: usize,
-    pub several_pages: bool,
+    pub kind: Kind,
+    pub strip: bool,
+    pub pages: bool,
 }
 
 impl Layout {
-    pub fn new(n: usize, pages: usize) -> Layout {
-        Layout {
-            n,
-            columns: columns(n),
-            several_pages: pages > 1,
+    /// The layout for a window of `gui` GUI pixels: tall where it fits, else side. Tall when the size is not known.
+    pub fn choose(strip: bool, pages: bool, gui: Option<[f32; 2]>) -> Layout {
+        let tall = Layout {
+            kind: Kind::Tall,
+            strip,
+            pages,
+        };
+        let [w, h] = tall.size();
+        match gui {
+            Some([gw, gh]) if w > gw || h > gh => Layout {
+                kind: Kind::Side,
+                ..tall
+            },
+            _ => tall,
         }
     }
 
-    /// The panel's width: `14 + 18 × columns` (the original's `panelWidth`), 0 with no slots.
-    pub fn panel_width(&self) -> f32 {
-        if self.n == 0 {
-            0.0
-        } else {
-            14.0 + 18.0 * self.columns as f32
-        }
-    }
-
-    /// Where the vanilla inventory window starts (the original's `leftPos`).
-    pub fn left(&self) -> f32 {
-        if self.n == 0 { 0.0 } else { self.panel_width() + 1.0 }
-    }
-
-    /// The first row's y: 8, and 8 more when there are page buttons.
-    pub fn top(&self) -> f32 {
-        if self.several_pages { 16.0 } else { 8.0 }
-    }
-
-    /// The rows of the panel.
-    pub fn rows(&self) -> usize {
-        if self.columns == 0 {
-            0
-        } else {
-            self.n.div_ceil(self.columns)
-        }
-    }
-
-    /// Curio slot `i` of the page: its item's top left. Row by row, as the original.
-    pub fn slot(&self, i: usize) -> [f32; 2] {
-        let (c, r) = (i % self.columns.max(1), i / self.columns.max(1));
-        [8.0 + 18.0 * c as f32, self.top() + 18.0 * r as f32]
-    }
-
-    /// The panel's height, with its bottom edge: `7 + rows × 18` (8 more with pages) and 7.
-    pub fn panel_height(&self) -> f32 {
-        if self.n == 0 {
-            return 0.0;
-        }
-        7.0 + 18.0 * self.rows() as f32 + if self.several_pages { 8.0 } else { 0.0 } + 7.0
+    /// The height of the doll and the strip.
+    pub fn top_height(&self) -> f32 {
+        DOLL_HEIGHT + if self.strip { STRIP_HEIGHT } else { 0.0 }
     }
 
     pub fn size(&self) -> [f32; 2] {
-        [
-            self.left() + INVENTORY_SIZE[0],
-            INVENTORY_SIZE[1].max(self.panel_height()),
-        ]
+        match self.kind {
+            Kind::Tall => [WIDTH, self.top_height() + INVENTORY_PART],
+            Kind::Side => [
+                WIDTH + GAP + WIDTH,
+                (self.top_height() + BOTTOM_EDGE).max(TOP_EDGE + INVENTORY_PART),
+            ],
+        }
+    }
+
+    /// The doll window (with the strip): `[x, y, w, h]`. In the tall layout it is the whole screen; the inventory
+    /// part is drawn over its bottom.
+    pub fn doll_window(&self) -> [f32; 4] {
+        match self.kind {
+            Kind::Tall => [0.0, 0.0, WIDTH, self.size()[1]],
+            Kind::Side => [0.0, 0.0, WIDTH, self.top_height() + BOTTOM_EDGE],
+        }
+    }
+
+    /// The top left of the inventory part (vanilla's player part of `generic_54`).
+    pub fn inventory_part(&self) -> [f32; 2] {
+        match self.kind {
+            Kind::Tall => [0.0, self.top_height()],
+            Kind::Side => [WIDTH + GAP, TOP_EDGE],
+        }
     }
 
     /// The first slot of the player's inventory (the hotbar is 58 lower).
     pub fn inventory(&self) -> [f32; 2] {
-        [self.left() + INVENTORY_FIRST[0], INVENTORY_FIRST[1]]
+        let [x, y] = self.inventory_part();
+        [x + 8.0, y + 15.0]
     }
 
-    /// The render switch of curio slot `i`: 8 × 8 at the slot's `x + 12, y − 1`.
-    pub fn render_switch(&self, i: usize) -> [f32; 4] {
-        let [x, y] = self.slot(i);
-        [x + 12.0, y - 1.0, 8.0, 8.0]
+    /// The label "Inventory".
+    pub fn inventory_label(&self) -> [f32; 2] {
+        let [x, y] = self.inventory_part();
+        [x + 8.0, y + 3.0]
     }
 
-    /// The page buttons (11 × 12): the previous one and the next one, at the original's `leftPos − 28` and
-    /// `leftPos − 17`, `topPos + 2`.
-    pub fn page_buttons(&self) -> [[f32; 4]; 2] {
-        let l = self.left();
-        [[l - 28.0, 2.0, 11.0, 12.0], [l - 17.0, 2.0, 11.0, 12.0]]
-    }
-
-    /// The Curios button of this screen, which goes back to the inventory, 10 × 10: at the right end of the label
-    /// row of the inventory window, above the last column. This screen has no player model, the original's place.
+    /// The Curios button of this screen, which goes back to the inventory, 10 × 10: at the right end of the
+    /// inventory's label row.
     pub fn back_button(&self) -> [f32; 4] {
-        [self.left() + INVENTORY_SIZE[0] - 17.0, 9.0, 10.0, 10.0]
+        let [x, y] = self.inventory_part();
+        [x + 159.0, y + 2.0, 10.0, 10.0]
     }
 
-    /// Every slot of the menu type, in its order: the page, then the unused slots. The engine wants a place for
-    /// every slot; the slots that the page does not use go far outside the window.
-    pub fn menu_slots(&self) -> Vec<Option<[f32; 2]>> {
+    /// Armour slot `k` (0 head to 3 feet).
+    pub fn armour(&self, k: usize) -> [f32; 2] {
+        [ARMOUR_X, 8.0 + PITCH * k as f32]
+    }
+
+    /// Doll place `k` (`PLACES[k]`).
+    pub fn place(&self, k: usize) -> [f32; 2] {
+        let p = &PLACES[k];
+        let x = match p.column {
+            Column::Left => LEFT_X,
+            Column::Right => RIGHT_X,
+        };
+        [x, 8.0 + PITCH * p.row as f32]
+    }
+
+    /// Strip slot `i`.
+    pub fn strip_slot(&self, i: usize) -> [f32; 2] {
+        [8.0 + PITCH * i as f32, DOLL_HEIGHT + 14.0]
+    }
+
+    /// The label "Other slots".
+    pub fn strip_label(&self) -> [f32; 2] {
+        [8.0, DOLL_HEIGHT + 3.0]
+    }
+
+    /// The page buttons (11 × 12): the previous one and the next one, at the right end of the strip's label row.
+    pub fn page_buttons(&self) -> [[f32; 4]; 2] {
+        let y = DOLL_HEIGHT;
+        [[146.0, y, 11.0, 12.0], [157.0, y, 11.0, 12.0]]
+    }
+
+    /// The render switch of a slot at `at`: 8 × 8 at its `x + 12, y − 1`.
+    pub fn render_switch(at: [f32; 2]) -> [f32; 4] {
+        [at[0] + 12.0, at[1] - 1.0, 8.0, 8.0]
+    }
+
+    /// The place of container slot `c`, whether or not it shows.
+    pub fn container(&self, c: usize) -> [f32; 2] {
+        match c {
+            c if c < DOLL_FIRST => self.armour(c),
+            c if c < STRIP_FIRST => self.place(c - DOLL_FIRST),
+            c if c < STRIP_FIRST + STRIP_SLOTS => self.strip_slot(c - STRIP_FIRST),
+            _ => UNUSED,
+        }
+    }
+
+    /// Every slot of the menu type, in its order. `shown(c)` says whether container slot `c` shows; the engine wants
+    /// a place for every slot, so the others go far outside the window.
+    pub fn menu_slots(&self, shown: &dyn Fn(usize) -> bool) -> Vec<Option<[f32; 2]>> {
         (0..MENU_SLOTS)
-            .map(|i| {
-                Some(if i < self.n.min(PAGE_SLOTS) {
-                    self.slot(i)
-                } else {
-                    UNUSED
-                })
+            .map(|c| {
+                let strip = (STRIP_FIRST..STRIP_FIRST + STRIP_SLOTS).contains(&c);
+                let on = c < ARMOUR_SLOTS || (shown(c) && (!strip || self.strip));
+                Some(if on { self.container(c) } else { UNUSED })
             })
             .collect()
     }

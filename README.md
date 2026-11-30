@@ -12,8 +12,12 @@ of the original.
 
 - Accessory slots for players: a ring, a necklace, a belt, a charm, a head slot and more. The slot types, their
   order and their icons are those of Curios API.
-- A screen with these slots and the player's inventory and hotbar. A button on the inventory screen and a key (G)
-  open it; a button on it goes back to the inventory.
+- A paperdoll screen: the player model in the middle, the armour beside it, and a fixed place for each kind of
+  accessory around it (head, body, back, hands, belt and feet on the left; necklace, bracelet, two rings and charm on
+  the right). A place that the player has no slot for is dimmed and locked. Other slots (more rings, the slots of
+  other mods) are in a strip with pages under the model. The inventory and the hotbar are under it, or beside it when
+  the window is small. A button on the inventory screen and a key (G) open it; a button on it goes back to the
+  inventory.
 - Accessories on the player model, with a switch to hide them.
 - An API for other mods: slot types and slots in data files (the format of Curios API), item tags `curios:<slot>`,
   and Rust functions that other native mods call (equip, find, events, attribute modifiers).

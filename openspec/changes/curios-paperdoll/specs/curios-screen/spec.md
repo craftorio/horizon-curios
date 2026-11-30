@@ -46,7 +46,8 @@ slot type. A slot type with `render_toggle` SHALL have a render switch on each o
 
 #### Scenario: A slot type of another mod
 
-- **WHEN** a data pack adds the slot type `example:wing` and gives the player one slot of it
+- **WHEN** a data pack of another mod adds the slot type `wing` (`data/example/curios/slots/wing.json`) and gives the
+  player one slot of it
 - **THEN** the slot is in the extra strip, with the icon of its slot type
 
 ## ADDED Requirements

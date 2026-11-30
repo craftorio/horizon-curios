@@ -1,10 +1,10 @@
-//! The Curios menu on the server (`CuriosMenu`): open it, back its slots one tick later (spike 1.1), turn pages,
-//! flip render switches. The clicks that the engine leaves to the mod (drag, number keys, double click, throw) are
+//! The Curios menu on the server (`CuriosMenu`): open it, back its slots one tick later (spike 1.1): the armour, the
+//! doll places and a strip page (`crate::doll`); turn strip pages, flip render switches. The clicks that the engine leaves to the mod (drag, number keys, double click, throw) are
 //! in `clicks`.
 
 use super::net::ToServer;
-use super::{cursor, places, store};
-use crate::layout::{self, Page, PageSlot};
+use super::{cursor, data, places, store};
+use crate::doll::{self, ARMOUR_ENTITY_SLOTS, CARRIER_SLOTS, Page};
 use mod_api::{MenuReplace, MenuSlotPlace, ServerHost, Text};
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -29,27 +29,12 @@ pub fn opened(player: u128) -> Option<(i32, usize)> {
     open_map(|m| m.get(&player).copied())
 }
 
-/// What the client draws for page `page` of `player`.
+/// What the client draws for strip page `page` of `player`.
 pub fn page_of(host: &mut dyn ServerHost, player: u128, page: usize) -> Page {
     let inventory = store::read(host, player);
-    let visible = places::visible(&inventory).len();
-    let pages = layout::pages(visible);
-    let page = page.min(pages - 1);
-    let slots = places::page_slots(&inventory, page)
-        .into_iter()
-        .filter_map(|(id, index)| {
-            let h = inventory.get(&id)?;
-            Some(PageSlot {
-                icon: h.icon.clone(),
-                toggle: h.toggle_render,
-                render: h.renders.get(index).copied().unwrap_or(true),
-                active: h.is_active(index),
-                id,
-                index,
-            })
-        })
-        .collect();
-    Page { page, pages, slots }
+    doll::page(&inventory, page, &|id| {
+        data::slot_type(id).map(|t| (t.use_native_gui, t.icon))
+    })
 }
 
 /// Menus to open on the next tick: (player, page, in place). The page goes to the client first, in this tick, so
@@ -60,7 +45,7 @@ static TO_OPEN: Mutex<Vec<(u128, usize, bool)>> = Mutex::new(Vec::new());
 /// now. `in_place` keeps the client's screen (a page turn). Nothing opens for a player with no visible slot.
 pub fn open(host: &mut dyn ServerHost, player: u128, page: usize, in_place: bool) -> bool {
     let page = page_of(host, player, page);
-    if page.slots.is_empty() || !super::net::send_page(host, player, &page) {
+    if !page.has_slots() || !super::net::send_page(host, player, &page) {
         return false;
     }
     TO_OPEN
@@ -108,7 +93,7 @@ pub fn tick(host: &mut dyn ServerHost) {
         if opened(player) != Some((window, page)) {
             continue;
         }
-        let list = backing(player, page);
+        let list = backing(&*host, player, page);
         match handle.back_mod_menu_slots(host, window, list) {
             Ok(()) if cursor::waiting(player) == Some(-1) => {
                 cursor::put(host, player, window);
@@ -132,17 +117,24 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// The places of the menu's slots: the whole page (its handler has a slot for each, unused ones take nothing). The
-/// unused slots from `layout::UNUSED_FROM` stay unbacked.
-fn backing(player: u128, page: usize) -> Vec<MenuSlotPlace> {
+/// The places of the menu's slots (design D1): the player's armour (head to feet), then the doll places and the
+/// strip page over the carrier (its handler has a slot for each; one with no slot behind it takes nothing). The
+/// unused slots from `doll::UNUSED_FROM` stay unbacked.
+fn backing(host: &dyn ServerHost, player: u128, page: usize) -> Vec<MenuSlotPlace> {
+    let Some(handle) = host.player(player) else {
+        return Vec::new();
+    };
+    let entity = handle.entity();
     let key = places::panel_key(store::number(player), page);
-    (0..layout::PAGE_SLOTS)
-        .map(|slot| MenuSlotPlace::ModItem {
-            provider: places::PANEL,
-            key,
-            slot,
-        })
-        .collect()
+    let armour = ARMOUR_ENTITY_SLOTS
+        .iter()
+        .map(|&slot| MenuSlotPlace::EntityItems { entity, slot });
+    let curios = (0..CARRIER_SLOTS).map(|slot| MenuSlotPlace::ModItem {
+        provider: places::PANEL,
+        key,
+        slot,
+    });
+    armour.chain(curios).collect()
 }
 
 /// Sends the whole menu and the cursor to the client again, after a click that the mod did itself (a drag, a
@@ -151,7 +143,7 @@ fn backing(player: u128, page: usize) -> Vec<MenuSlotPlace> {
 pub fn resend(host: &mut dyn ServerHost, player: u128) {
     let Some((window, page)) = opened(player) else { return };
     let Some(handle) = host.player(player) else { return };
-    let list = backing(player, page);
+    let list = backing(&*host, player, page);
     let mut longer = list.clone();
     longer.extend(list.first().copied());
     if handle.back_mod_menu_slots(host, window, longer).is_ok() {
@@ -205,7 +197,7 @@ pub fn received(host: &mut dyn ServerHost, player: u128, message: ToServer) {
         ToServer::Render { slot } => {
             let Some((_, page)) = opened(player) else { return };
             let inventory = store::read(host, player);
-            let Some((id, index)) = places::page_slots(&inventory, page).into_iter().nth(slot) else {
+            let Some((id, index)) = doll::slot_at(&inventory, page, slot) else {
                 return;
             };
             store::change(host, player, |inv| {

@@ -50,5 +50,8 @@
   "curios.identifier.feet": "Feet",
   "curios.modifiers.feet": "When on feet:",
   "curios.open.button": "Curios",
-  "curios.back.button": "Inventory"
+  "curios.back.button": "Inventory",
+  "gui.curios.extra": "Other slots",
+  "gui.curios.locked": "No slot of this type",
+  "gui.curios.locked.hint": "Items or data packs can add one"
 }

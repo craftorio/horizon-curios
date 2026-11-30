@@ -2,7 +2,7 @@
 //! go back to the inventory, turn a page, flip a render switch. Optional, so a client without the mod can join. A
 //! message is JSON in one string.
 
-use crate::layout::Page;
+use crate::doll::Page;
 use mod_api::{
     ClientHost, IPayloadContext, PayloadBytes, PayloadCodec, PayloadDecodeError, PayloadId, PayloadReader,
     PayloadWriter, Registrar, ServerHost,
@@ -28,7 +28,8 @@ pub enum ToServer {
     Close,
     /// The next page or the one before (`CPacketPage`).
     Page { next: bool },
-    /// Flip the render switch of curio slot `slot` of the page (`CPacketToggleRender`).
+    /// Flip the render switch of the curio slot at container slot `slot` (4 to 23) of the open menu
+    /// (`CPacketToggleRender`).
     Render { slot: usize },
 }
 

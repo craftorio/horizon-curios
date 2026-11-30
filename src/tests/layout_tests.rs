@@ -1,62 +1,125 @@
-use crate::layout::{CURIOS, Layout, MENU_SLOTS, PAGE_SLOTS, UNUSED, UNUSED_FROM, columns, pages};
+use crate::doll::{ARMOUR_SLOTS, MENU_SLOTS, PLACES, STRIP_FIRST, STRIP_SLOTS, UNUSED_FROM};
+use crate::layout::{INVENTORY_PART, Kind, Layout, MODEL, PITCH, UNUSED, inside};
 
-#[test]
-fn columns_and_pages_of_the_original() {
-    assert_eq!((columns(1), columns(8), columns(9), columns(48)), (1, 1, 2, 6));
-    assert_eq!((pages(0), pages(48), pages(49)), (1, 1, 2));
+fn layout(kind: Kind, strip: bool) -> Layout {
+    Layout {
+        kind,
+        strip,
+        pages: strip,
+    }
+}
+
+const ALL: [(Kind, bool); 4] = [
+    (Kind::Tall, false),
+    (Kind::Tall, true),
+    (Kind::Side, false),
+    (Kind::Side, true),
+];
+
+/// Every slot that shows: the menu's slots, the inventory and the hotbar.
+fn slots(l: &Layout) -> Vec<[f32; 2]> {
+    let mut out: Vec<[f32; 2]> = l
+        .menu_slots(&|_| true)
+        .into_iter()
+        .flatten()
+        .filter(|s| *s != UNUSED)
+        .collect();
+    let [x, y] = l.inventory();
+    for r in 0..3 {
+        for c in 0..9 {
+            out.push([x + PITCH * c as f32, y + PITCH * r as f32]);
+        }
+    }
+    out.extend((0..9).map(|c| [x + PITCH * c as f32, y + 58.0]));
+    out
 }
 
 #[test]
-fn eight_slots_make_one_column_left_of_the_inventory() {
-    let l = Layout::new(8, 1);
-    assert_eq!((l.panel_width(), l.left()), (32.0, 33.0));
-    assert_eq!((l.slot(0), l.slot(7)), ([8.0, 8.0], [8.0, 134.0]));
-    assert_eq!(
-        l.size(),
-        [209.0, 158.0],
-        "the panel is taller than the inventory window"
-    );
-    assert_eq!(l.inventory(), [41.0, 22.0]);
+fn the_sizes_of_both_layouts() {
+    assert_eq!(layout(Kind::Tall, false).size(), [176.0, 214.0]);
+    assert_eq!(layout(Kind::Tall, true).size(), [176.0, 248.0]);
+    assert_eq!(layout(Kind::Side, false).size(), [356.0, 124.0]);
+    assert_eq!(layout(Kind::Side, true).size(), [356.0, 158.0]);
 }
 
 #[test]
-fn the_inventory_window_sets_the_height_of_a_short_panel() {
-    let l = Layout::new(2, 1);
-    assert_eq!(l.panel_height(), 7.0 + 2.0 * 18.0 + 7.0);
-    assert_eq!(l.size(), [33.0 + 176.0, 103.0]);
+fn the_choice_by_the_window() {
+    let at_scale_4 = Layout::choose(true, true, Some([480.0, 270.0]));
+    assert_eq!((at_scale_4.kind, at_scale_4.strip), (Kind::Tall, true));
+    assert_eq!(Layout::choose(true, true, Some([426.0, 240.0])).kind, Kind::Side);
+    assert_eq!(Layout::choose(false, false, Some([426.0, 240.0])).kind, Kind::Tall);
+    assert_eq!(Layout::choose(true, false, None).kind, Kind::Tall, "no size known yet");
 }
 
 #[test]
-fn the_button_back_is_in_the_label_row_above_the_last_column() {
-    let l = Layout::new(8, 1);
-    let [x, y, w, h] = l.back_button();
-    assert_eq!([x, y, w, h], [33.0 + 159.0, 9.0, 10.0, 10.0]);
-    let [ix, iy] = l.inventory();
-    assert!(x + w <= ix + 8.0 * 18.0 + 17.0, "inside the last column");
-    assert!(y + h < iy - 1.0, "above the frame of the first row");
+fn every_slot_is_inside_the_size_and_no_two_overlap() {
+    for (kind, strip) in ALL {
+        let l = layout(kind, strip);
+        let [w, h] = l.size();
+        let list = slots(&l);
+        for s in &list {
+            assert!(
+                s[0] >= 1.0 && s[1] >= 1.0 && s[0] + 17.0 <= w && s[1] + 17.0 <= h,
+                "{kind:?} {strip}: {s:?}"
+            );
+        }
+        for (i, a) in list.iter().enumerate() {
+            for b in &list[i + 1..] {
+                let apart = (a[0] - b[0]).abs() >= PITCH || (a[1] - b[1]).abs() >= PITCH;
+                assert!(apart, "{kind:?} {strip}: {a:?} and {b:?} overlap");
+            }
+        }
+    }
 }
 
 #[test]
-fn a_page_button_row_moves_the_slots_down() {
-    let l = Layout::new(48, 2);
-    assert_eq!(l.columns, 6);
-    assert_eq!(l.slot(6), [8.0, 34.0]);
-    assert_eq!(l.panel_height(), 7.0 + 8.0 * 18.0 + 8.0 + 7.0);
+fn the_model_box_is_clear_of_the_slots() {
+    let l = layout(Kind::Tall, true);
+    for s in l.menu_slots(&|_| true).into_iter().flatten() {
+        let frame = [s[0] - 1.0, s[1] - 1.0, 18.0, 18.0];
+        let clear = frame[0] + frame[2] <= MODEL[0]
+            || frame[0] >= MODEL[2]
+            || frame[1] + frame[3] <= MODEL[1]
+            || frame[1] >= MODEL[3];
+        assert!(clear, "{s:?}");
+    }
 }
 
 #[test]
-fn every_menu_slot_has_a_place() {
-    let l = Layout::new(9, 1);
-    let slots = l.menu_slots();
+fn the_strip_and_the_hidden_places_go_out_of_the_window() {
+    let l = layout(Kind::Tall, false);
+    let slots = l.menu_slots(&|c| c != 5);
     assert_eq!(slots.len(), MENU_SLOTS);
     assert!(slots.iter().all(Option::is_some));
-    assert_eq!(slots[CURIOS + 8], Some(l.slot(8)));
-    assert_eq!(slots[CURIOS + 9], Some(UNUSED));
-    assert_eq!(UNUSED_FROM, PAGE_SLOTS);
-    assert!(slots[UNUSED_FROM..].iter().all(|s| *s == Some(UNUSED)));
-    assert_eq!(
-        MENU_SLOTS % 9,
-        0,
-        "the engine checks a mod menu as a chest of whole rows"
+    assert_eq!(slots[5], Some(UNUSED), "a hidden place");
+    assert_eq!(slots[4], Some(l.place(0)));
+    assert!(slots[STRIP_FIRST..].iter().all(|s| *s == Some(UNUSED)), "no strip");
+    assert!(
+        slots[..ARMOUR_SLOTS].iter().all(|s| *s != Some(UNUSED)),
+        "the armour always shows"
     );
+    let with = layout(Kind::Tall, true).menu_slots(&|_| true);
+    assert_eq!(with[STRIP_FIRST + 8], Some([8.0 + 8.0 * PITCH, 132.0]));
+    assert!(with[UNUSED_FROM..].iter().all(|s| *s == Some(UNUSED)));
+    assert_eq!(PLACES.len() + STRIP_SLOTS + ARMOUR_SLOTS, UNUSED_FROM);
+}
+
+#[test]
+fn the_inventory_part_and_the_buttons() {
+    let tall = layout(Kind::Tall, true);
+    assert_eq!(tall.inventory(), [8.0, 152.0 + 15.0]);
+    assert_eq!(tall.inventory_part()[1] + INVENTORY_PART, tall.size()[1]);
+    let side = layout(Kind::Side, true);
+    assert_eq!(side.inventory(), [188.0, 22.0]);
+    for l in [tall, side] {
+        let back = l.back_button();
+        let [ix, iy] = l.inventory();
+        assert!(back[1] + back[3] < iy - 1.0, "above the frame of the first row");
+        assert!(back[0] + back[2] <= ix + 8.0 * PITCH + 17.0, "inside the last column");
+        for b in l.page_buttons() {
+            assert!(b[1] + b[3] < l.strip_slot(0)[1] - 1.0, "above the strip");
+            assert!(b[0] > l.strip_label()[0] + 60.0, "clear of the label");
+        }
+    }
+    assert!(inside([0.0, 0.0, 10.0, 10.0], [9.0, 0.0]) && !inside([0.0, 0.0, 10.0, 10.0], [10.0, 0.0]));
 }

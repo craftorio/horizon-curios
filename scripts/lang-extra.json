@@ -3,7 +3,10 @@
     "curios.identifier.feet": "Feet",
     "curios.modifiers.feet": "When on feet:",
     "curios.open.button": "Curios",
-    "curios.back.button": "Inventory"
+    "curios.back.button": "Inventory",
+    "gui.curios.extra": "Other slots",
+    "gui.curios.locked": "No slot of this type",
+    "gui.curios.locked.hint": "Items or data packs can add one"
   },
   "ru_ru": {
     "gui.curios.toggle.cosmetics": "Переключить косметику",
@@ -13,12 +16,18 @@
     "curios.identifier.feet": "Ступни",
     "curios.modifiers.feet": "Когда на ногах:",
     "curios.open.button": "Curios",
-    "curios.back.button": "Инвентарь"
+    "curios.back.button": "Инвентарь",
+    "gui.curios.extra": "Другие слоты",
+    "gui.curios.locked": "Нет слота этого типа",
+    "gui.curios.locked.hint": "Его могут добавить предметы или наборы данных"
   },
   "uk_ua": {
     "curios.identifier.feet": "Ступні",
     "curios.modifiers.feet": "Коли на ногах:",
     "curios.open.button": "Curios",
-    "curios.back.button": "Інвентар"
+    "curios.back.button": "Інвентар",
+    "gui.curios.extra": "Інші слоти",
+    "gui.curios.locked": "Немає слота цього типу",
+    "gui.curios.locked.hint": "Його можуть додати предмети або набори даних"
   }
 }

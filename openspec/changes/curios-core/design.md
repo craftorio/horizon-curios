@@ -96,6 +96,10 @@ checks this with a test mod; if each mod gets its own copy, the registries go in
 
 ### D5. The screen and drag and drop
 
+The change `curios-paperdoll` (agreed 2026-11-30) replaces the column of slots below with a paperdoll screen: a menu
+of 27 slots (the armour, 11 doll places, a strip of 9), see its design.md. The rest of this section is the screen
+of this change as it was built.
+
 The engine cannot put real slots into the vanilla inventory screen. So Curios opens its own screen, as the
 original does.
 
