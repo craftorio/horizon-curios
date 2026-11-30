@@ -45,9 +45,9 @@ into a script file. No Rust file longer than 400 lines.
       and 4; tune the numbers of D6 and write the final ones into design.md.
 - [x] 3.4 The player model (design.md D8). Check in game: it follows the mouse; a worn test curio with a test renderer
       shows on it (if not, write it into design.md and tell the owner).
-      Result (design.md D8): the curio shows after a fix in the mod (the screen's model is entity id 0 to the
-      layers). The armour does not show on this model: a gap of Horizon's `GuiEntity::existing`, put off in
-      `craftorio-launcher/docs/horizon-fork.md`.
+      Result (design.md D8): the curio and the armour show with Horizon `a7745a707f` (the copy of the local player
+      wears its armour and has its entity id). The mod's workaround (the curios also under id 0) is removed.
+      Screenshots: `../horizon-work/screenshots/30-gui-model-armour/`.
 - [x] 3.5 The icons: slot type icons for empty places and strip slots, vanilla's armour icons, the render switches.
       Check with a screenshot.
 - [x] 3.6 Locked places: the dark fill, the lock (open question 5; first look for a small lock sprite in vanilla 26.3's

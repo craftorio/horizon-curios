@@ -43,7 +43,8 @@ data, the inventory, the rules, the drops, the commands and the API stay as they
 - No cosmetic slots. `curios-more` gives them. This change only notes how they can fit the doll (design.md, D9).
 - No data file that gives a doll place to the slot type of another mod. Such a slot type goes into the extra strip
   (open question 4).
-- No change to `../horizon`. No new Horizon change is needed (design.md, "Horizon").
+- No change to `../horizon` was planned. The game showed a gap of the model (design.md D8); the owner decided
+  (2026-11-30) on one small Horizon change for it, commit `a7745a707f` of our fork.
 - No change to the slot data, the inventory model, the rules, the drops, the commands or the API.
 
 ## Effect on other changes

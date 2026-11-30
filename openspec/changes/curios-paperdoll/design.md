@@ -57,7 +57,7 @@ in page order (lines 389-401).
 - The doll layout of the proposal, with real armour slots and the player model.
 - The same rules for every slot as now; the server checks every click.
 - It fits a window of 480 × 270 GUI pixels (GUI scale 4 on 1920 × 1080). Where it does not fit, the side layout.
-- No Horizon change.
+- No Horizon change. (Changed 2026-11-30: the owner decided on one small Horizon change for the model, D8.)
 
 ## Decisions
 
@@ -226,21 +226,23 @@ from `generic_54` as now. The original's `inventory.png` column panel is no long
 GuiEntityLook::At(mouse)))`, as before `24a18fa`, but in `screen_render_background`: the model is behind the items and
 the tooltips that the engine draws later. The render layer of `curios-core` draws the worn curios on it.
 
-**What the game showed (task 3.4, 2026-11-30), and the closest fix:**
+**What the game showed (task 3.4, 2026-11-30), and the fix in Horizon:**
 
-- **The worn curios: a mod-side fix.** At first the model showed no curio. Horizon draws this model from its
-  `player_model`, a model made with entity id 0 (`horizon-client/src/game/interface/perspective.rs:519-524`), and the
-  mods' layers get that id (`render_id`, `horizon-client/src/game/modding/native_mob_draw.rs:85-90`). The client cache
-  of `curios-core` keys the players by their real entity id, so the layer found nothing. Now the client cache also
-  keeps the local player's worn curios under id 0 when a layer asks for it (`SCREEN_MODEL`, `src/game/client.rs`).
-  Checked: a curio with a test renderer shows on the model, and its render switch hides it (screenshots 21 to 23).
-- **The armour: not on the model; no fix in the mod.** `GuiEntity::existing` of the local player draws the model
-  without its armour. `gui_entity_geometry_at` takes the armour from `mob_armor_layers(mob)`, the equipment of the
-  model itself (`horizon-client/src/game/interface/gui_entity.rs:266`), which is empty for `player_model`. Vanilla's
-  own inventory preview takes it from `player_armor_layers()` (`interface/perspective.rs:1009-1060`), so it shows
-  the helmet (screenshot 15). The armour slots of the doll work; only the picture lacks the armour. This is a put-off
-  Horizon change (`craftorio-launcher/docs/horizon-fork.md`): the GUI entity of the local player should take its
-  armour as the preview does. No Horizon change in this change, as planned.
+- At first the model showed no curio and no armour. Horizon drew this model as a plain copy of its `player_model`:
+  a model with entity id 0 (`horizon-client/src/game/interface/perspective.rs:519-524`) and with no equipment (the
+  player's armour is kept apart, in `Game.armor`). So the mods' layers got id 0 (`render_id`,
+  `horizon-client/src/game/modding/native_mob_draw.rs:85-90`), and `gui_entity_geometry_at` found no armour. The
+  client cache of `curios-core` keys the players by their real entity id, so the layer found nothing. Vanilla's own
+  inventory preview takes the armour from `player_armor_layers()`, so it showed the helmet (screenshot 15).
+- For a time the mod had a workaround: the client cache kept the local player's curios also under id 0.
+- The owner decided (2026-11-30) to fix it in our Horizon fork, as a change for upstream: commit `a7745a707f` of
+  `craftorio/horizon` (`craftorio-launcher/docs/horizon-fork.md`). The copy of `GuiEntity::existing` for the local
+  player now wears the player's armour and has the player's entity id, and a screen's player gets its armour
+  layers as in the world. The workaround is removed: the render layer
+  gets the real id. So this change needs a Horizon at `a7745a707f` or later; with an older Horizon the model shows
+  no curio and no armour (the slots still work).
+- Checked in game with that commit: the model shows the armour and a worn curio; the vanilla inventory preview and
+  the third-person view did not change (`../horizon-work/screenshots/30-gui-model-armour/`).
 
 ### D9. Later: cosmetic slots (`curios-more`)
 
@@ -261,14 +263,13 @@ has `cosmetic` (`src/game/places.rs:180-185`). `curios-more` plans this, and its
 - `src/game/screen.rs`: the open page and its layout, the window's GUI size (`render_gui_post`), `menu_screen`,
   `menu_slot_rules` for locked places and the unused slots, the clicks on our buttons.
 - `src/game/doll_screen.rs`: the drawing of D4, D6 to D8 and the tooltips.
-- `src/game/client.rs`: the curios of the screen's model (D8).
 - The mod uses CUI's `draw::panel` and `draw::slot`: `craftorio_ui` is a Cargo dependency (as in Iron Chests) and a
   `[dependencies]` line of `horizon-mod.toml` (`craftorio_ui = "^0.1"`); without that line the native build does not
   give the mod the crate. The server's mod list has CUI already (Iron Chests and Knockout need it).
 
 ## Horizon
 
-No Horizon change is needed for this change.
+One Horizon change came from this change (D8): commit `a7745a707f` of our fork.
 
 | Place | What the engine lacks | Workaround in the mod |
 |---|---|---|
@@ -277,8 +278,7 @@ No Horizon change is needed for this change.
 | Off hand | It drew as a grey square | Left out (the owner's decision) |
 | Crafting grid | A mod menu cannot show it | Left out |
 | Shift-click into another strip page | The engine routes only into the open page | Stays the open item of `curios-core` (task 4.4); no new entry |
-| The curios on the screen's model | The layers get entity id 0 for the local player's model | The client cache keeps the local player's curios under id 0 too (D8) |
-| The armour on the screen's model | `GuiEntity::existing` of the local player draws no armour | None in the mod; put off, in `horizon-fork.md` (D8) |
+| The curios and the armour on the screen's model | `GuiEntity::existing` of the local player had id 0 and no armour | None now: fixed in Horizon `a7745a707f` (D8) |
 
 ## Other results in game (2026-11-30)
 
