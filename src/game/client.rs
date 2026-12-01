@@ -1,12 +1,17 @@
 //! The client: the key "Open/Close Curios Inventory" (default G), the Curios button on the survival inventory
 //! screen (`CuriosScreenEvents`), and a cache of the synced inventories of the players this client draws (a render
 //! layer and the screen hooks have no `&mut` host to read attachments).
+//!
+//! The cache keeps a player for a few ticks after the last frame that drew it (`kept`), so a hitch with two ticks
+//! and no frame between them does not hide the items for a frame. Another player's inventory is the synced
+//! attachment, read by the UUID that `sync` gave for the entity id, else the copy that `sync` brought.
 
 use super::net::{self, ToServer};
 use super::store::{self, INVENTORY};
-use super::{rules, screen};
+use super::{rules, screen, sync};
 use crate::api::SlotContext;
 use crate::inventory::Inventory;
+use crate::kept::Kept;
 use crate::layout::{INVENTORY_BUTTON, inside};
 use mod_api::{
     AttachmentHolder, AttachmentQueries, ClientHost, DrawContext, Holder, Host, ItemStack, KeyConflictContext,
@@ -25,6 +30,8 @@ struct Cache {
     players: HashMap<u32, Vec<Worn>>,
     /// Entity ids of players drawn since the last client tick.
     seen: HashSet<u32>,
+    /// The players drawn lately: the cache keeps them for a few ticks.
+    kept: Kept,
     /// The Curios screen asked to go back to the inventory screen.
     want_inventory: bool,
 }
@@ -88,7 +95,7 @@ pub fn own() -> Inventory {
     with(|c| c.own.clone())
 }
 
-/// What the player with entity id `entity` wears and shows, as the server synced it last tick.
+/// What the player with entity id `entity` wears and shows, as the server synced it. A client tick reads it.
 pub fn worn_by(entity: u32) -> Vec<Worn> {
     with(|c| {
         c.seen.insert(entity);
@@ -114,24 +121,41 @@ pub fn tick(host: &mut dyn ClientHost) {
     }
     let Some(local) = host.local_player() else {
         with(|c| *c = Cache::default());
+        sync::tick(None);
         return;
     };
-    let own = INVENTORY
-        .get_existing(host.attachments(), Holder::Player(local.uuid()))
-        .ok()
-        .flatten()
-        .unwrap_or_default();
-    // The render layer knows a player by the entity id only.
-    let seen: HashSet<u32> = with(|c| std::mem::take(&mut c.seen));
+    let own = read(host, local.uuid());
+    let local_id = local.entity().id();
+    let view: &dyn Host = &*host;
+    sync::tick(Some(&|id| view.entity(id).is_some()));
+    let drawn: HashSet<u32> = with(|c| std::mem::take(&mut c.seen));
     let mut players = HashMap::new();
-    let view: &dyn mod_api::Host = &*host;
-    if let Ok(rows) = view.query(&INVENTORY) {
+    let mut others = Vec::new();
+    for id in with(|c| c.kept.tick(drawn)) {
+        if host.entity(id).is_none() {
+            // an entity that is gone leaves the cache at once
+            with(|c| c.kept.forget(id));
+        } else if id == local_id {
+            players.insert(id, worn(&*host, local.uuid(), &own));
+        } else if let Some((uuid, sent)) = sync::tracked(id) {
+            let synced = INVENTORY.get_existing(host.attachments(), Holder::Player(uuid));
+            let inventory = synced.ok().flatten().unwrap_or(sent);
+            players.insert(id, worn(&*host, uuid, &inventory));
+        } else {
+            others.push(id);
+        }
+    }
+    // A player that `sync` did not name: the synced copies that Horizon linked to an entity. The render layer knows
+    // a player by the entity id only.
+    let view: &dyn Host = &*host;
+    if !others.is_empty()
+        && let Ok(rows) = view.query(&INVENTORY)
+    {
         for row in rows.iter().flatten() {
-            if let AttachmentHolder::Player(player) = row.holder {
-                let id = player.entity().id();
-                if seen.contains(&id) {
-                    players.insert(id, worn(view, player.uuid(), row.value));
-                }
+            if let AttachmentHolder::Player(player) = row.holder
+                && others.contains(&player.entity().id())
+            {
+                players.insert(player.entity().id(), worn(view, player.uuid(), row.value));
             }
         }
     }
@@ -139,6 +163,15 @@ pub fn tick(host: &mut dyn ClientHost) {
         c.own = own;
         c.players = players;
     });
+}
+
+/// The synced inventory of `player`; empty when the server sent none.
+fn read(host: &mut dyn ClientHost, player: u128) -> Inventory {
+    INVENTORY
+        .get_existing(host.attachments(), Holder::Player(player))
+        .ok()
+        .flatten()
+        .unwrap_or_default()
 }
 
 /// The survival inventory screen (not a mod's menu, not the creative screen).

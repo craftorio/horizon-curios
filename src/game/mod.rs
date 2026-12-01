@@ -17,6 +17,7 @@ pub mod render;
 pub mod rules;
 pub mod screen;
 pub mod store;
+pub mod sync;
 pub mod tooltip;
 
 use mod_api::Registrar;
@@ -26,5 +27,6 @@ pub fn register(r: &mut dyn Registrar) {
     places::register(r);
     r.menu_part(menu::MENU, screen::CuriosMenu);
     net::register(r);
+    sync::register(r);
     client::register(r);
 }

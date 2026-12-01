@@ -2,15 +2,16 @@
 //! A port of the Java mod Curios API (LGPL-3.0-or-later; this port is GPL-3.0-only).
 //!
 //! Without the game, and tested in `tests`: `preset` (the slot types that Curios ships), `slot` (the data files),
-//! `inventory` (the slots of an entity and their saved form), `doll` (the places of the screen and what the
-//! client gets), `layout` (the screen), `drops` (the death rules). `game` is the hooks' way to
-//! them, `api` the functions for other mods. `src/lib.rs`: the hooks only.
+//! `inventory` (the slots of an entity and their saved form), `doll` (the places of the screen and what the client
+//! gets), `layout` (the screen), `drops` (the death rules), `kept` (the players the layer drew lately). `game` is the
+//! hooks' way to them, `api` the functions for other mods. `src/lib.rs`: the hooks only.
 
 pub mod api;
 pub mod doll;
 pub mod drops;
 pub mod game;
 pub mod inventory;
+pub mod kept;
 pub mod layout;
 pub mod preset;
 pub mod slot;
@@ -22,10 +23,10 @@ use game::{clicks, client, data, death, doll_screen, events, menu, screen, toolt
 use mod_api::{
     AddServerReloadListenersEvent, ClientHost, ComponentTypesEvent, Config, ConfigKind, ConfigLoadingEvent,
     ConfigReloadingEvent, Flow, Hooks, Host, HostSide, ItemTooltipEvent, LivingDropsEvent, MenuClickedEvent,
-    MenuClosedEvent, PlayerLoggedOutEvent, PlayerRespawnedEvent, PlayerTickPostEvent, RegisterCommandsEvent,
-    RegisterConfigsEvent, RegisterEntityLayersEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
-    RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
-    ScreenRenderBackgroundEvent, ScreenRenderPostEvent, ServerHost, ServerTickEvent,
+    MenuClosedEvent, PlayerLoggedOutEvent, PlayerRespawnedEvent, PlayerStartTrackingEvent, PlayerTickPostEvent,
+    RegisterCommandsEvent, RegisterConfigsEvent, RegisterEntityLayersEvent, Registrar, RegistrationContext,
+    RenderGuiPostEvent, RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenRenderBackgroundEvent, ScreenRenderPostEvent, ServerHost, ServerTickEvent,
 };
 
 #[derive(Default)]
@@ -94,6 +95,12 @@ impl Hooks for Mod {
 
     fn player_respawned(&self, _host: &mut dyn ServerHost, event: &mut PlayerRespawnedEvent<'_>) {
         events::respawned(event.player);
+    }
+
+    fn player_start_tracking(&self, host: &mut dyn ServerHost, event: &mut PlayerStartTrackingEvent<'_>) {
+        if event.kind == "minecraft:player" {
+            game::sync::start_tracking(host, event.player, event.uuid, event.entity);
+        }
     }
 
     fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
