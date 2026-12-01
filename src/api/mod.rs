@@ -4,7 +4,8 @@
 //!
 //! - Item behaviour: [`register_item`] with a [`CurioItem`] (the original's `ICurio`/`ICurioItem`).
 //! - Slot validators: [`register_validator`] (the original's `CuriosSlotTypes.registerPredicate`).
-//! - Drawing: [`register_renderer`] with a [`CurioRenderer`] (the original's `ICurioRenderer`).
+//! - Drawing: [`register_renderer`] with a [`CurioRenderer`] (the original's `ICurioRenderer`). A renderer draws in
+//!   vanilla's model frame of the player (+y down, the front towards -z, the posed parts in it), as in the original.
 //! - Reading and writing slots: [`equipped`], [`find`], [`set_stack`], [`slot_modifier`] in `query`.
 //! - Events: listen to the engine hooks `mod_slot_will_change` (cancel a change) and `mod_slot_changed`; Curios
 //!   asks `mod_slot_will_change` with `source` `curios:menu`, `curios:command` or `curios:api` (the death drops do

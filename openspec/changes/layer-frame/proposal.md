@@ -1,5 +1,7 @@
 # Curios: worn items lie with the body
 
+Superseded by `vanilla-layer-frame`.
+
 ## Why
 
 A worn item stays upright when the player sleeps, swims, crawls, flies with an elytra or lies in a Knockout fall

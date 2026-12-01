@@ -9,7 +9,6 @@ pub mod death;
 pub mod doll_screen;
 pub mod equip;
 pub mod events;
-pub mod frame;
 pub mod menu;
 pub mod modifiers;
 pub mod net;

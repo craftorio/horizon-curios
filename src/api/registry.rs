@@ -45,7 +45,12 @@ pub trait CurioItem: Send + Sync {
     }
 }
 
-/// Draws a worn stack on a player (`ICurioRenderer.render`). `parts` are the posed parts of the player model.
+/// Draws a worn stack on a player (`ICurioRenderer.render`). `draw` is in vanilla's model frame of the player, as the
+/// original's renderers get the pose stack: +y down, the front towards -z, the origin at the model's root (24 texels
+/// above the feet), in blocks, with the model's scale and every turn of the body in it (Horizon's
+/// `draw.model_frame()`). `parts` are the posed parts of the player model, in the same frame: a model tree that takes
+/// their poses and is drawn with `draw.model_part` lies on the body with no more steps. Each call has its own
+/// `push` and `pop` around it.
 pub trait CurioRenderer: Send + Sync {
     fn render(
         &self,

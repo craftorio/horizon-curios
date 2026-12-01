@@ -49,8 +49,20 @@ A native mod declares `curios = "^0.1"` in `[dependencies]` of its `horizon-mod.
 - `register_item(item, behaviour)`: a `CurioItem` for an item id: `tick`, `on_equip`, `on_unequip`, `can_equip`,
   `can_unequip`, `drop_rule`, `can_equip_from_use` (a right-click puts it on), `equip_sound`.
 - `register_validator(id, validator)`: a slot validator that slot files name in `validators`.
-- `register_renderer(item, renderer)`: a `CurioRenderer` that draws the worn stack on the player model. The pose
-  starts at the player's feet, turned with the body.
+- `register_renderer(item, renderer)`: a `CurioRenderer` that draws the worn stack on the player model. It draws in
+  vanilla's model frame of the player, as the original's renderers do: +y down, the front towards -z, the origin at
+  the model's root, the model's scale and every turn of the body (bed, swim, elytra, death) in it. The posed parts
+  are in the same frame, so a model tree that takes their poses lies on the body with no more steps:
+
+  ```rust,ignore
+  fn render(&self, _stack: &ItemStack, _context: &SlotContext, parts: Option<&PosedParts>,
+            draw: &mut dyn BlockEntityDrawContext) {
+      let Some(body) = parts.and_then(|p| p.get(HumanoidPart::Body)) else { return };
+      let mut belt = self.belt.lock().unwrap(); // a ModelPart tree with a part "body"
+      belt.get_child_mut("body").unwrap().load_pose(body.pose);
+      draw.model_part(&belt, "mymod:entity/belt", 0xFFFFFF);
+  }
+  ```
 - `equipped`, `find`, `set_stack`, `slot_modifier`: read and change the slots of a player on the server.
 - The engine hook `mod_slot_will_change` can refuse a change of a slot. Its source is `curios:menu` (the screen),
   `curios:command` or `curios:api` (the item place `curios:slot`, also equip from use). The death drops do not ask.
