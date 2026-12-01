@@ -1,10 +1,10 @@
 //! The channel `curios:sync` (the original's `SPacketSyncCurios` on `PlayerEvent.StartTracking`): when a client starts
 //! to see a player, the server sends it that player's curio inventory and entity id.
 //!
-//! Why: the attachment `curios:inventory` is synced, but a client that starts to see a player did not get it (the
-//! report of 2026-12-01: a player who joined later was drawn without items). The cause is in Horizon's attachment
-//! sync (`docs/horizon-fork.md` of craftorio-launcher). With this message the client knows the player's UUID for the
-//! entity id, reads the synced attachment by UUID when there is one, and uses this copy when there is none.
+//! Why: the attachment `curios:inventory` is synced, but in a test of 2026-11-30 a client did not draw the items of a
+//! player who joined later. It did not come back on Horizon `56fa65f86d` (change `sync-on-tracking`); this message is
+//! a safety net, as in the original. With it the client knows the player's UUID for the entity id, reads the synced
+//! attachment by UUID when there is one (that needs no link to the entity), and uses this copy when there is none.
 
 use crate::inventory::Inventory;
 use crate::inventory::nbt::{decode, encode};
