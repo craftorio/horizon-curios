@@ -64,6 +64,22 @@ A native mod declares `curios = "^0.1"` in `[dependencies]` of its `horizon-mod.
   }
   ```
 - `equipped`, `find`, `set_stack`, `slot_modifier`: read and change the slots of a player on the server.
+- `try_equip(host, context, stack)`: puts a stack into an empty slot with the checks of a click (the slot is active,
+  its validators and tags take the stack, the item's `can_equip` agrees); the stack comes back when it cannot.
+- `show_on(host, entity, worn)` and `shown_on(host, entity)`: a non-player entity shows a set of stacks, each with
+  its slot and render switch, drawn as a player's worn stacks (the layer is on every living entity type). It only
+  draws: no effects, no slots, no drops. It is the entity attachment `curios:shown`, saved and synced; an empty list
+  removes it. Knockout shows the curios of a dead player on the body this way:
+
+  ```rust,ignore
+  mod_api::if_installed!(host, curios, {
+      let worn = curios::api::death_drops(player); // in living_drops, after Curios' listener (priority 100)
+      curios::api::show_on(host, body_entity, worn);
+  });
+  ```
+- `death_drops(player)`: the curios that Curios put into the drops of the player's death in this tick, with their
+  slots and render switches. `take_for_death(host, player)`: the death rules for a death without drops; the dropped
+  stacks come back for the caller to place.
 - The engine hook `mod_slot_will_change` can refuse a change of a slot. Its source is `curios:menu` (the screen),
   `curios:command` or `curios:api` (the item place `curios:slot`, also equip from use). The death drops do not ask.
 - The engine hook `mod_slot_changed` tells about each change of an active slot, on the next server tick, with the

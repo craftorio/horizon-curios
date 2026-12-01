@@ -6,6 +6,7 @@ mod layout_tests;
 mod modifiers_tests;
 mod preset_tests;
 mod render_tests;
+mod shown_tests;
 mod slot_tests;
 mod sync_tests;
 mod valid_tests;

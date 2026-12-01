@@ -26,9 +26,9 @@ Today (the facts):
   (Horizon refuses the types that do not draw as mobs; that refusal is ignored). The layer draws a player's worn items
   as now, and an entity's shown set with the same rules (the render switch, the cosmetic stack in place of the normal
   one; `src/game/client.rs:42-66`).
-- **A client call to draw for an entity:** `api::draw_worn(entity_id: u32, parts: Option<&PosedParts>, draw)`. It
-  draws what the layer would draw for that id, in the frame the caller gives. Knockout uses it for the copy in a
-  carrier's arms, which is not an entity.
+- ~~A client call to draw for an entity (`api::draw_worn`)~~: dropped (2026-12-01). Knockout's carried copy is now a
+  whole-entity draw (Knockout's change `whole-entity-copy`, Horizon `draw.entity()`), which runs this layer for the
+  entity itself. Knockout's `body-curios` dropped it on 2026-11-30; this change follows.
 - **The death record.** The death listener keeps the list of the curios it dropped for each player:
   `api::death_drops(player) -> Vec<DroppedCurio>` (`context`, `stack`, `shown`). It is cleared at the next server tick.
 - **A death without drops.** `api::take_for_death(host, player) -> Vec<DroppedCurio>` applies the same death rules,

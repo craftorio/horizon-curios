@@ -16,6 +16,7 @@ pub mod places;
 pub mod render;
 pub mod rules;
 pub mod screen;
+pub mod shown;
 pub mod store;
 pub mod sync;
 pub mod tooltip;

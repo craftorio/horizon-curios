@@ -1,6 +1,6 @@
-//! The render layer of Curios (`CuriosLayer`): over each player model, every worn stack with its render switch on is
-//! drawn by the renderer that a mod registered for its item (`api::register_renderer`). A stack with no renderer is
-//! not drawn, as in the original. Each renderer draws in vanilla's model frame of the player, which Horizon gives
+//! The render layer of Curios (`CuriosLayer`): over each player model and each living entity, every worn or shown
+//! stack with its render switch on is drawn by the renderer that a mod registered for its item
+//! (`api::register_renderer`). A stack with no renderer is not drawn, as in the original. Each renderer draws in vanilla's model frame of the player, which Horizon gives
 //! (`draw.model_frame()`): the pose stack that the original's `CuriosLayer` hands on. It lies with a sleeping,
 //! swimming or flying body, eased as the model is, at the model's scale. Curios adds nothing to it.
 
@@ -49,9 +49,18 @@ pub fn in_model_frame(draw: &mut dyn BlockEntityDrawContext, render: impl FnOnce
     draw.pop();
 }
 
-/// `register_entity_layers`: the layer goes on every player model.
+/// `register_entity_layers`: the layer goes on every player model and on every living entity type, as in the
+/// original (`CuriosClientMod`): a player's worn stacks, and the shown set of another entity (`super::shown`). An
+/// entity with nothing to draw costs one lookup a frame. Horizon refuses the types that do not draw as mobs: those
+/// are skipped.
 pub fn register_layers(_context: &RegistrationContext, event: &mut RegisterEntityLayersEvent<'_>) {
+    let layer: Arc<CuriosLayer> = Arc::new(CuriosLayer);
     for model in event.layers.player_models() {
-        let _ = event.layers.add(LayerTarget::Player(model), Arc::new(CuriosLayer));
+        let _ = event.layers.add(LayerTarget::Player(model), layer.clone());
+    }
+    for kind in event.layers.entity_types() {
+        if kind != "minecraft:player" && event.layers.is_living(&kind) {
+            let _ = event.layers.add(LayerTarget::Entity(kind), layer.clone());
+        }
     }
 }

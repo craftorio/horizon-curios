@@ -4,9 +4,11 @@
 //!
 //! The cache keeps a player for a few ticks after the last frame that drew it (`kept`), so a hitch with two ticks
 //! and no frame between them does not hide the items for a frame. Another player's inventory is the synced
-//! attachment, read by the UUID that `sync` gave for the entity id, else the copy that `sync` brought.
+//! attachment, read by the UUID that `sync` gave for the entity id, else the copy that `sync` brought. A non-player
+//! entity's stacks are its shown set (`curios:shown`, `super::shown`).
 
 use super::net::{self, ToServer};
+use super::shown::{SHOWN, Shown, drawn};
 use super::store::{self, INVENTORY};
 use super::{rules, screen, sync};
 use crate::api::SlotContext;
@@ -70,6 +72,24 @@ fn worn(host: &dyn Host, player: u128, inventory: &Inventory) -> Vec<Worn> {
         }
     }
     out
+}
+
+/// What a shown set of an entity shows (`shown::drawn`).
+fn shown_worn(host: &dyn Host, shown: &Shown) -> Vec<Worn> {
+    drawn(shown)
+        .into_iter()
+        .filter_map(|r| {
+            let stack = store::stack_of(host, &r.stack)?;
+            let item = rules::item_id(host, &stack)?;
+            let context = SlotContext {
+                player: 0,
+                slot: r.slot.clone(),
+                index: r.index,
+                cosmetic: r.cosmetic,
+            };
+            Some(Worn { context, item, stack })
+        })
+        .collect()
 }
 
 static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
@@ -156,6 +176,14 @@ pub fn tick(host: &mut dyn ClientHost) {
                 && others.contains(&player.entity().id())
             {
                 players.insert(player.entity().id(), worn(view, player.uuid(), row.value));
+            }
+        }
+    }
+    // The shown sets of other entities (`curios:shown`: a body of Knockout), by entity id. Few rows: all of them.
+    if let Ok(rows) = view.query(&SHOWN) {
+        for row in rows.iter().flatten() {
+            if let AttachmentHolder::Entity(entity) = row.holder {
+                players.insert(entity.id(), shown_worn(view, row.value));
             }
         }
     }

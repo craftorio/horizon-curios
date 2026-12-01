@@ -31,16 +31,6 @@ The Curios layer SHALL go on the player models and on every living entity type t
 - **WHEN** a mod sets a shown set on a skeleton
 - **THEN** the skeleton draws it
 
-### Requirement: A mod draws the worn items of an entity in its own frame
-
-The client API SHALL draw, for an entity id, what the layer would draw for it, in the frame and with the posed parts
-that the caller gives.
-
-#### Scenario: A copy in the arms
-
-- **WHEN** a mod draws a copy of a hidden player and calls the draw for the player's entity id
-- **THEN** the player's worn items show on the copy
-
 ### Requirement: The death record
 
 On a player's death, Curios SHALL keep a record of the curios it put into the drops: each stack with its slot context

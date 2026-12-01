@@ -84,6 +84,7 @@ impl Hooks for Mod {
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, _event: &mut ServerTickEvent<'_>) {
+        death::clear_record();
         menu::tick(host);
     }
 

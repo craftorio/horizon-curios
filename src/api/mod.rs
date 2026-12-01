@@ -6,7 +6,11 @@
 //! - Slot validators: [`register_validator`] (the original's `CuriosSlotTypes.registerPredicate`).
 //! - Drawing: [`register_renderer`] with a [`CurioRenderer`] (the original's `ICurioRenderer`). A renderer draws in
 //!   vanilla's model frame of the player (+y down, the front towards -z, the posed parts in it), as in the original.
-//! - Reading and writing slots: [`equipped`], [`find`], [`set_stack`], [`slot_modifier`] in `query`.
+//! - Reading and writing slots: [`equipped`], [`find`], [`set_stack`], [`slot_modifier`] in `query`;
+//!   [`try_equip`] with the checks of a click.
+//! - Worn stacks outside the slots: [`show_on`] and [`shown_on`] (a set of stacks that a non-player entity shows,
+//!   saved and synced), [`death_drops`] (the curios of a death in this tick, with their slots),
+//!   [`take_for_death`] (the death rules for a death without drops).
 //! - Events: listen to the engine hooks `mod_slot_will_change` (cancel a change) and `mod_slot_changed`; Curios
 //!   asks `mod_slot_will_change` with `source` `curios:menu`, `curios:command` or `curios:api` (the death drops do
 //!   not ask), and sends `mod_slot_changed` on the next tick with `curios:tick`.
@@ -34,9 +38,11 @@
 
 mod query;
 mod registry;
+mod shown;
 
 pub use query::{SlotResult, equipped, find, set_stack, slot_modifier};
 pub use registry::{
     CurioItem, CurioRenderer, SlotContext, Validator, item, register_item, register_renderer, register_validator,
     renderer, validator,
 };
+pub use shown::{DroppedCurio, ShownCurio, death_drops, show_on, shown_on, take_for_death, try_equip};
