@@ -53,5 +53,6 @@
   "curios.back.button": "Inventory",
   "gui.curios.extra": "Other slots",
   "gui.curios.locked": "Slot inactive",
-  "gui.curios.locked.hint": "The game has no items for this slot yet"
+  "gui.curios.locked.hint": "The game has no items for this slot yet",
+  "commands.curios.unknown_slot": "Unknown slot type %s"
 }

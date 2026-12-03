@@ -141,9 +141,7 @@ fn size(host: &mut dyn ServerHost, p: PlayerRef, slot: &str, word: &str, amount:
         inv.set_modifier(slot, modifier, true)
     });
     let Some(back) = back else {
-        let _ = host
-            .commands()
-            .feedback(Text::literal(format!("Unknown slot type {slot}")));
+        feedback(host, "commands.curios.unknown_slot", vec![Text::literal(slot)]);
         return;
     };
     store::give_back(host, player, back);

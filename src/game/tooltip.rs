@@ -75,7 +75,10 @@ pub fn add(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
             continue;
         }
         event.lines.push((Text::literal(String::new()), u32::MAX));
-        let head = tr(host, &format!("curios.modifiers.{id}"), "When worn:");
+        // A slot type without its own line (one of another mod) takes the general one.
+        let head = host
+            .translate(&format!("curios.modifiers.{id}"))
+            .unwrap_or_else(|| tr(host, "curios.modifiers.curio", "When worn as curio:"));
         event.lines.push((Text::literal(format!("§6{head}")), u32::MAX));
         for e in entries {
             event.lines.push((Text::literal(line(host, &e)), u32::MAX));

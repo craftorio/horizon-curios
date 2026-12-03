@@ -53,5 +53,6 @@
   "curios.back.button": "Інвентар",
   "gui.curios.extra": "Інші слоти",
   "gui.curios.locked": "Слот неактивний",
-  "gui.curios.locked.hint": "У грі поки немає речей для цього слота"
+  "gui.curios.locked.hint": "У грі поки немає речей для цього слота",
+  "commands.curios.unknown_slot": "Невідомий тип слота %s"
 }
