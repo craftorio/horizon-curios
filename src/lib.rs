@@ -27,6 +27,7 @@ use mod_api::{
     RegisterCommandsEvent, RegisterConfigsEvent, RegisterEntityLayersEvent, Registrar, RegistrationContext,
     RenderGuiPostEvent, RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent,
     ScreenMouseButtonPressedPreEvent, ScreenRenderBackgroundEvent, ScreenRenderPostEvent, ServerHost, ServerTickEvent,
+    ServerTickPhase,
 };
 
 #[derive(Default)]
@@ -83,7 +84,12 @@ impl Hooks for Mod {
         data::add_listener(event);
     }
 
-    fn server_tick(&self, host: &mut dyn ServerHost, _event: &mut ServerTickEvent<'_>) {
+    /// Horizon calls this hook twice a tick, at its start and at its end (NeoForge's `Pre` and `Post`): the work
+    /// runs once, at the end, so tick counts are real ticks.
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
+        if !matches!(event.phase, ServerTickPhase::ServerTickEnd { .. }) {
+            return;
+        }
         death::clear_record();
         menu::tick(host);
     }
