@@ -1,5 +1,5 @@
 //! Curios for Horizon: accessory slots for players, a screen for them, and an API that other mods build on.
-//! A port of the Java mod Curios API (LGPL-3.0-or-later; this port is GPL-3.0-only).
+//! A port of the Java mod Curios API (LGPL-3.0-or-later, as this port).
 //!
 //! Without the game, and tested in `tests`: `preset` (the slot types that Curios ships), `slot` (the data files),
 //! `inventory` (the slots of an entity and their saved form), `doll` (the places of the screen and what the client

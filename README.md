@@ -94,9 +94,9 @@ A native mod declares `curios = "^0.1"` in `[dependencies]` of its `horizon-mod.
 
 ## License and credits
 
-This mod is licensed as a whole under the GNU General Public License, version 3 only (`GPL-3.0-only`, `LICENSE`)
-(the owner's decision, 2026-11-29). It is a derivative work of Curios API, which is LGPL-3.0-or-later; the LGPL lets
-us convey it under the GPL. Its code follows the original's logic, and it will carry the original's assets.
+This mod is licensed as a whole under the GNU Lesser General Public License, version 3 or later
+(`LGPL-3.0-or-later`, `LICENSE`; the owner's decision, 2026-12-08). It is a derivative work of Curios API, which has
+the same licence. Its code follows the original's logic, and it will carry the original's assets.
 
 - Curios API: https://github.com/TheIllusiveC4/Curios, by TheIllusiveC4 (C4) and its contributors.
 - `NOTICE.md` names the source commit and every file taken from Curios API.

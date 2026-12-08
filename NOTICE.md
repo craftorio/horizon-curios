@@ -13,12 +13,10 @@ Curios API.
 
 ## The license of this mod
 
-This mod is licensed as a whole under the GNU General Public License, version 3 only (GPL-3.0-only). The full text is
-in `LICENSE`. This holds for our Rust code and for the files copied from Curios API.
+This mod is licensed as a whole under the GNU Lesser General Public License, version 3 or (at your option) any later version (LGPL-3.0-or-later). The full text is in `LICENSE`; the GPL text that it builds on is in `LICENSES/GPL-3.0.txt`. This holds for our Rust code and for the files copied from Curios API.
 
-The LGPL lets a person convey the work under the terms of the GPL: section 2 of LGPL-3.0 lets a modified version
-drop the additional permissions, and the GPL lets a person remove them (GPL-3.0, section 7). We take version 3, which
-"or any later version" permits.
+The original is under the same licence, LGPL-3.0-or-later. Until 2026-12-08 this port was GPL-3.0-only (the LGPL lets
+a person convey the work under the GPL); it moved back to the original's licence, as the engine and all our mods.
 
 Copyright (c) 2018-2026 C4 (TheIllusiveC4) and the contributors of Curios API.
 Copyright (c) 2026 Craftorio (the Horizon port).
@@ -30,7 +28,7 @@ writes `scripts/copied.json`, the same list; `scripts/notice_table.py` prints th
 
 | Curios API | Here | Changes |
 |---|---|---|
-| `COPYING` | `LICENSE`, `assets/curios/license.txt` | the same GPL-3.0 text; our copy is the file of our other mods |
+| `COPYING` | `LICENSES/GPL-3.0.txt` | the same GPL-3.0 text; `LICENSE` is the LGPL-3.0 text (the original's `COPYING.LESSER`), the file of our other mods |
 | `src/main/resources/data/curios/curios/slots/back.json` | `data/curios/curios/slots/back.json` | none |
 | `src/main/resources/data/curios/curios/slots/belt.json` | `data/curios/curios/slots/belt.json` | none |
 | `src/main/resources/data/curios/curios/slots/body.json` | `data/curios/curios/slots/body.json` | none |

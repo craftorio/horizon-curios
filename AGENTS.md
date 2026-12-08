@@ -55,12 +55,12 @@ No Rust file is longer than 400 lines (`scripts/max-lines.sh`, part of `make che
 
 ## Licenses
 
-- The whole mod is GPL-3.0-only (`LICENSE`) (the owner's decision, 2026-11-29). Curios API is LGPL-3.0-or-later;
-  the LGPL lets us convey it under the GPL, version 3 (`NOTICE.md` says how).
+- The whole mod is LGPL-3.0-or-later (`LICENSE`) (the owner's decision, 2026-12-08; GPL-3.0-only before). Curios API is
+  LGPL-3.0-or-later, the same (`NOTICE.md` says more).
 - It is a derivative work. We may copy the original's assets and data files and port its logic closely, in Rust.
 - Give credit: TheIllusiveC4 (C4) and the contributors of Curios API, in `README.md`, `NOTICE.md` and `credits` of
   `horizon-mod.toml`. Add every file taken from Curios API to the table in `NOTICE.md`.
-- `license = "GPL-3.0-only"` in `horizon-mod.toml` and in `Cargo.toml`.
+- `license = "LGPL-3.0-or-later"` in `horizon-mod.toml` and in `Cargo.toml`.
 
 ## Rules
 
