@@ -124,16 +124,7 @@ impl mod_api::MenuPart for CuriosMenu {
         Some(Screen {
             width,
             height,
-            slots: layout
-                .menu_slots(&|c| shown(&page, c))
-                .into_iter()
-                .map(|p| {
-                    p.map(|position| mod_api::ScreenSlot {
-                        position,
-                        no_item_icon: None,
-                    })
-                })
-                .collect(),
+            slots: layout.menu_slots(&|c| shown(&page, c)),
             inventory_x: inv[0],
             inventory_y: inv[1],
             own_labels: true,
